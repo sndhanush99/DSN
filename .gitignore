@@ -1,0 +1,38 @@
+# Node.js
+node_modules/
+npm-debug.log*
+dist/
+coverage/
+
+# Angular
+.angular/
+.angular/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Deployment
+.vercel/
+
+# Logs
+*.log
+
+# Build artifacts
+build/
