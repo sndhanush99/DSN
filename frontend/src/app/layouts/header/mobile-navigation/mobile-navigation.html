@@ -1,0 +1,67 @@
+<nav
+  id="mobile-navigation"
+  class="mobile-navigation lg:hidden"
+  [hidden]="!isOpen()"
+  aria-label="Mobile navigation"
+>
+  <div class="page-container mobile-navigation-content">
+
+    <p class="mobile-navigation-heading">
+      Navigation
+    </p>
+
+    <div class="mobile-navigation-links">
+
+      @for (item of mobileNavItems; track item.id) {
+
+        <div class="mobile-nav-row">
+
+          @if (item.enabled) {
+
+            <a
+              [attr.href]="'#' + item.id"
+              class="mobile-nav-link"
+              [class.mobile-nav-link-active]="
+                activeSection() === item.id
+              "
+              [attr.aria-current]="
+                activeSection() === item.id
+                  ? 'location'
+                  : null
+              "
+              (click)="onNavigate($event, item)"
+            >
+              {{ getMobileLabel(item) }}
+            </a>
+
+          } @else {
+
+            <span
+              class="mobile-nav-link mobile-nav-link-disabled"
+              aria-disabled="true"
+            >
+              {{ getMobileLabel(item) }}
+            </span>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+    <div class="mobile-navigation-footer">
+
+      <p class="mobile-signature">
+        DSN.
+      </p>
+
+      <p class="mobile-tagline">
+        Beyond the Code
+      </p>
+
+    </div>
+
+  </div>
+</nav>
