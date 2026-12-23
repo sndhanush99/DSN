@@ -4,47 +4,46 @@ import {
   AfterViewInit,
   OnDestroy,
   ElementRef,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 
 import { gsap } from 'gsap';
+
+import {
+  heroEntrancePreset,
+} from '../../animations/animation.presets';
+
+import {
+  prefersReducedMotion,
+} from '../../animations/motion.utils';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [],
   templateUrl: './home.html',
-  styleUrl: './home.css'
+  styleUrl: './home.css',
 })
 export class Home implements AfterViewInit, OnDestroy {
-
   @ViewChild('hero')
   private hero!: ElementRef<HTMLElement>;
 
   private animationContext?: gsap.Context;
 
   ngAfterViewInit(): void {
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       return;
     }
 
     this.animationContext = gsap.context(() => {
-
-      gsap.from('.hero-item', {
-        opacity: 0,
-        y: 40,
-        duration: 1,
-        stagger: 0.2,
-        ease: 'power3.out'
-      });
-
+      gsap.from(
+        '.hero-item',
+        heroEntrancePreset()
+      );
     }, this.hero.nativeElement);
-
   }
 
   ngOnDestroy(): void {
     this.animationContext?.revert();
   }
-
 }

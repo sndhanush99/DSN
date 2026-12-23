@@ -1,0 +1,65 @@
+
+/* ========================================
+   DSN — Beyond the Code
+   Responsive Layout System
+   ======================================== */
+
+/* Standard centered content container */
+
+@utility page-container {
+  width: 100%;
+  max-width: calc(
+    var(--layout-max-width) +
+    var(--layout-gutter) * 2
+  );
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+/* Full-width section */
+
+@utility full-bleed {
+  width: 100%;
+}
+
+/* Consistent vertical section spacing */
+
+@utility section-spacing {
+  padding-block: var(--section-spacing);
+}
+
+/* Responsive 4 / 8 / 12 column grid */
+
+@utility layout-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(var(--layout-columns), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+/* Responsive 1 / 2 / 3 column bento grid */
+
+@utility bento-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(var(--bento-columns), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+/* Responsive navigation height */
+
+@utility header-height {
+  height: var(--header-height);
+}
+
+/* Minimum hero height below the header */
+
+@utility hero-height {
+  min-height: calc(100svh - var(--header-height));
+}
+
+/* Prevent grid children from causing overflow */
+
+@utility grid-item-safe {
+  min-width: 0;
+}
