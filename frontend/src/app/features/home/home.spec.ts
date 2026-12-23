@@ -4,20 +4,29 @@ import {
 } from '@angular/core/testing';
 
 import { provideRouter } from '@angular/router';
-
 import { vi } from 'vitest';
 
 import { Home } from './home';
 
+import {
+  NavigationService,
+} from '../../core/navigation/navigation.service';
+
 describe('Home', () => {
+
   let component: Home;
   let fixture: ComponentFixture<Home>;
+  let element: HTMLElement;
+  let navigation: NavigationService;
 
   beforeEach(async () => {
+
     vi.stubGlobal(
       'matchMedia',
       vi.fn((query: string) => ({
-        matches: true,
+        matches: query.includes(
+          'prefers-reduced-motion: reduce',
+        ),
         media: query,
         onchange: null,
         addListener: vi.fn(),
@@ -30,53 +39,258 @@ describe('Home', () => {
 
     await TestBed.configureTestingModule({
       imports: [Home],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+      ],
     }).compileComponents();
 
+    navigation = TestBed.inject(NavigationService);
+
     fixture = TestBed.createComponent(Home);
+
     component = fixture.componentInstance;
+
+    element = fixture.nativeElement as HTMLElement;
 
     fixture.detectChanges();
 
     await fixture.whenStable();
+
   });
 
   afterEach(() => {
+
     fixture?.destroy();
+
+    vi.restoreAllMocks();
+
     vi.unstubAllGlobals();
+
   });
 
-  it('should create', () => {
+  it('should create the home component', () => {
+
     expect(component).toBeTruthy();
+
   });
 
-  it('should display the portfolio heading', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
+  it('should display the approved cinematic heading', () => {
 
-    expect(
-      compiled.querySelector('h1')?.textContent?.trim(),
-    ).toBe('DSN.');
+    const heading = Array.from(
+      element.querySelectorAll('h1 span'),
+    )
+      .map(span => span.textContent?.trim())
+      .join(' ');
+
+    expect(heading).toBe('Beyond The Code.');
+
   });
 
-  it('should display the portfolio subtitle', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
+  it('should display the professional identity', () => {
 
-    expect(
-      compiled.querySelector('h2')?.textContent?.trim(),
-    ).toBe('Beyond the Code');
+    const identity = element
+      .querySelector('.hero-identity')
+      ?.textContent;
+
+    expect(identity).toContain('Software Developer');
+
+    expect(identity).toContain('Photographer');
+
+    expect(identity).toContain('Video Editor');
+
   });
 
-  it('should expose an accessible section navigation target', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
+  it('should expose an accessible Home navigation target', () => {
 
-    const section = compiled.querySelector('#home');
+    const section = element.querySelector('#home');
 
     expect(section).not.toBeNull();
 
-    expect(section?.getAttribute('tabindex'))
-      .toBe('-1');
+    expect(
+      section?.getAttribute('tabindex'),
+    ).toBe('-1');
 
-    expect(section?.getAttribute('aria-labelledby'))
-      .toBe('home-heading');
+    expect(
+      section?.getAttribute('aria-labelledby'),
+    ).toBe('home-heading');
+
   });
+
+  it('should provide a responsive mobile portrait', () => {
+
+    const source = element.querySelector(
+      'picture source',
+    );
+
+    expect(
+      source?.getAttribute('media'),
+    ).toBe('(max-width: 767px)');
+
+    expect(
+      source?.getAttribute('srcset'),
+    ).toBe('/assets/images/hero/hero-mobile.webp');
+
+  });
+
+  it('should prioritize loading the hero portrait', () => {
+
+    const image = element.querySelector(
+      '.hero-portrait',
+    );
+
+    expect(
+      image?.getAttribute('loading'),
+    ).toBe('eager');
+
+    expect(
+      image?.getAttribute('fetchpriority'),
+    ).toBe('high');
+
+  });
+
+  it('should provide intrinsic image dimensions', () => {
+
+    const image = element.querySelector(
+      '.hero-portrait',
+    );
+
+    expect(
+      image?.getAttribute('width'),
+    ).toBe('1920');
+
+    expect(
+      image?.getAttribute('height'),
+    ).toBe('1080');
+
+  });
+
+  it('should mark the background portrait as decorative', () => {
+
+    const image = element.querySelector(
+      '.hero-portrait',
+    );
+
+    expect(
+      image?.getAttribute('alt'),
+    ).toBe('');
+
+  });
+
+  it('should keep unfinished CTA destinations disabled', () => {
+
+    const buttons = Array.from(
+      element.querySelectorAll<HTMLButtonElement>(
+        'button.hero-cta',
+      ),
+    );
+
+    expect(buttons.length).toBe(2);
+
+    expect(
+      buttons.every(button => button.disabled),
+    ).toBe(true);
+
+  });
+
+  it('should not render scroll navigation to unfinished sections', () => {
+
+    expect(
+      element.querySelector('.hero-scroll-link'),
+    ).toBeNull();
+
+  });
+
+  it('should provide a fallback when the portrait fails to load', () => {
+
+    const image = element.querySelector<HTMLImageElement>(
+      '.hero-portrait',
+    )!;
+
+    image.dispatchEvent(new Event('error'));
+
+    fixture.detectChanges();
+
+    expect(
+      component.portraitUnavailable(),
+    ).toBe(true);
+
+    expect(
+      element
+        .querySelector('#home')
+        ?.classList.contains('portrait-unavailable'),
+    ).toBe(true);
+
+  });
+
+  it('should delegate enabled CTA navigation to the navigation service', async () => {
+
+  fixture.destroy();
+
+  vi.spyOn(
+    navigation,
+    'isEnabled',
+  ).mockImplementation(id => {
+
+    return id === 'home' || id === 'work';
+
+  });
+
+  const navigate = vi.spyOn(
+    navigation,
+    'navigate',
+  ).mockImplementation(event => {
+
+    event.preventDefault();
+
+    return true;
+
+  });
+
+  fixture = TestBed.createComponent(Home);
+
+  component = fixture.componentInstance;
+
+  element = fixture.nativeElement as HTMLElement;
+
+  fixture.detectChanges();
+
+  await fixture.whenStable();
+
+  const workLink = element.querySelector<HTMLAnchorElement>(
+    'a[href="#work"]',
+  )!;
+
+  expect(workLink).not.toBeNull();
+
+  workLink.click();
+
+  expect(navigate).toHaveBeenCalledWith(
+    expect.anything(),
+    'work',
+  );
+
+});
+
+  it('should disable pointer effects when reduced motion is preferred', () => {
+
+    const section = element.querySelector('#home');
+
+    expect(
+      section?.classList.contains(
+        'hero-parallax-enabled',
+      ),
+    ).toBe(false);
+
+  });
+
+  it('should unregister the Home section during destruction', () => {
+
+    fixture.destroy();
+
+    expect(
+      navigation.scrollToSection('home'),
+    ).toBe(false);
+
+  });
+
 });
