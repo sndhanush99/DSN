@@ -1,0 +1,118 @@
+:host {
+  display: contents;
+}
+
+.mobile-navigation {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: calc(100dvh - var(--header-height) - 1px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  border-top: 1px solid var(--color-border);
+}
+
+.mobile-navigation[hidden] {
+  display: none;
+}
+
+.mobile-navigation-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: var(--space-xl);
+  padding-block: var(--space-xl);
+}
+
+.mobile-navigation-heading {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--color-muted);
+}
+
+.mobile-navigation-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 68px;
+  width: 100%;
+  color: var(--color-muted);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-normal) var(--ease-standard);
+}
+
+.mobile-nav-link-active {
+  color: var(--color-foreground);
+}
+
+.mobile-nav-link-disabled {
+  cursor: default;
+}
+
+.mobile-nav-link:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -2px;
+}
+
+.mobile-navigation-footer {
+  margin-top: auto;
+  padding-top: var(--space-xl);
+}
+
+.mobile-signature {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.mobile-tagline {
+  margin-top: var(--space-xs);
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mobile-nav-link:not([aria-disabled='true']):hover {
+    color: var(--color-foreground);
+    transform: translateX(8px);
+  }
+}
+
+@media (min-width: 64rem) {
+  .mobile-navigation {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-link {
+    transition: none;
+  }
+
+  .mobile-nav-link:not([aria-disabled='true']):hover {
+    transform: none;
+  }
+}

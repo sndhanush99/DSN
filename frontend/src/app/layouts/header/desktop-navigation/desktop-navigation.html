@@ -1,0 +1,76 @@
+<nav
+  class="desktop-navigation hidden lg:flex"
+  aria-label="Main navigation"
+>
+  @for (item of desktopNavItems; track item.id) {
+
+    @if (item.enabled) {
+
+      <a
+        [attr.href]="'#' + item.id"
+        class="nav-link"
+        [class.nav-link-active]="activeSection() === item.id"
+        [attr.aria-current]="
+          activeSection() === item.id ? 'location' : null
+        "
+        (click)="onNavigate($event, item.id)"
+      >
+        {{ item.label }}
+      </a>
+
+    } @else {
+
+      <span
+        class="nav-link nav-link-disabled"
+        aria-disabled="true"
+      >
+        {{ item.label }}
+      </span>
+
+    }
+
+  }
+</nav>
+
+@if (contactNavItem; as contact) {
+
+  @if (contact.enabled) {
+
+    <a
+      [attr.href]="'#' + contact.id"
+      class="btn btn-secondary contact-cta"
+      [class.contact-cta-active]="activeSection() === contact.id"
+      [attr.aria-current]="
+        activeSection() === contact.id ? 'location' : null
+      "
+      (click)="onNavigate($event, contact.id)"
+    >
+      <span>{{ contact.label }}</span>
+
+      <span
+        class="contact-arrow"
+        aria-hidden="true"
+      >
+        ↗
+      </span>
+    </a>
+
+  } @else {
+
+    <span
+      class="btn btn-secondary contact-cta"
+      aria-disabled="true"
+    >
+      <span>{{ contact.label }}</span>
+
+      <span
+        class="contact-arrow"
+        aria-hidden="true"
+      >
+        ↗
+      </span>
+    </span>
+
+  }
+
+}

@@ -1,96 +1,46 @@
-
 <header
-  class="border-b border-border bg-background/95 backdrop-blur-md"
-  (keydown.escape)="closeMenu()"
+  class="site-header border-b"
+  [class.is-scrolled]="isScrolled()"
+  [class.mobile-menu-open]="menuOpen()"
 >
-  <div class="page-container flex header-height items-center justify-between">
+  <div class="page-container header-height header-inner">
 
-    <!-- Brand -->
     <a
-      routerLink="/"
-      (click)="closeMenu()"
-      class="font-display text-3xl font-black tracking-tighter"
+      href="/"
+      class="header-brand"
       aria-label="DSN Home"
+      (click)="onBrandClick($event)"
     >
-      DSN.
+      <span class="brand-wordmark">DSN.</span>
     </a>
 
-    <!-- Desktop navigation -->
-    <nav
-      class="hidden lg:flex items-center gap-7"
-      aria-label="Main navigation"
-    >
-      @for (link of navLinks; track link.path) {
+    <app-desktop-navigation />
 
-        @if (link.enabled) {
-          <a
-            [routerLink]="link.path"
-            routerLinkActive="text-foreground"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-            class="text-sm text-muted hover:text-foreground interactive-transition"
-          >
-            {{ link.label }}
-          </a>
-        } @else {
-          <span
-            class="text-sm text-muted opacity-60"
-            aria-disabled="true"
-          >
-            {{ link.label }}
-          </span>
-        }
-
-      }
-    </nav>
-
-    <!-- Mobile menu button -->
     <button
+      #menuToggle
       type="button"
-      class="lg:hidden rounded-pill border border-border px-4 py-2 text-sm"
-      (click)="toggleMenu()"
+      class="mobile-menu-toggle lg:hidden"
+      [class.is-open]="menuOpen()"
       [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
       aria-controls="mobile-navigation"
+      (click)="toggleMenu()"
     >
-      {{ menuOpen() ? 'Close' : 'Menu' }}
+      <span
+        class="hamburger-icon"
+        aria-hidden="true"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </span>
     </button>
 
   </div>
 
-  <!-- Mobile navigation -->
-  <nav
-    id="mobile-navigation"
-    [hidden]="!menuOpen()"
-    class="lg:hidden border-t border-border"
-    aria-label="Mobile navigation"
-  >
-    <div class="page-container flex flex-col gap-5 py-6">
-
-      @for (link of navLinks; track link.path) {
-
-        @if (link.enabled) {
-          <a
-            [routerLink]="link.path"
-            (click)="closeMenu()"
-            routerLinkActive="text-foreground"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-            class="text-muted hover:text-foreground"
-          >
-            {{ link.label }}
-          </a>
-        } @else {
-          <span
-            class="text-muted opacity-60"
-            aria-disabled="true"
-          >
-            {{ link.label }}
-          </span>
-        }
-
-      }
-
-    </div>
-  </nav>
+  <app-mobile-navigation
+    #mobileNavigation
+    [isOpen]="menuOpen()"
+    (closeRequested)="closeMenu(false)"
+  />
 
 </header>
