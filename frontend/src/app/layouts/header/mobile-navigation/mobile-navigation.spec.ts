@@ -90,7 +90,7 @@ describe('MobileNavigation', () => {
       element.querySelectorAll(
         '.mobile-nav-link[aria-disabled="true"]',
       ).length,
-    ).toBe(2);
+    ).toBe(1);
   });
 
   it('should mark Home as the current location', () => {

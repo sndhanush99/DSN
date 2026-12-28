@@ -1,0 +1,78 @@
+<section
+  id="work"
+  #workSection
+  tabindex="-1"
+  class="work-section bg-background text-foreground"
+  aria-labelledby="work-title"
+>
+  <div class="page-container">
+
+    <p class="section-label">
+      Selected Work
+    </p>
+
+    <h2
+      id="work-title"
+      class="font-display work-title"
+    >
+      Beyond the<br />
+      ordinary.
+    </h2>
+
+    @for (group of groups; track group.id) {
+
+      <section
+        class="portfolio-row"
+        [attr.aria-labelledby]="'work-' + group.id"
+      >
+
+        <div
+          #revealTarget
+          class="row-heading row-reveal"
+        >
+
+          <h3
+            class="font-display"
+            [id]="'work-' + group.id"
+          >
+            {{ group.title }}
+          </h3>
+
+          <a
+            class="view-more"
+            [routerLink]="['/work', group.id]"
+            [attr.aria-label]="'View more ' + group.title"
+          >
+            View More
+            <span aria-hidden="true">↗</span>
+          </a>
+
+        </div>
+
+        <div class="projects-grid">
+
+          @for (project of group.projects; track project.id) {
+
+            <app-project-card
+              #revealTarget
+              class="row-reveal"
+              [project]="project"
+            ></app-project-card>
+
+          } @empty {
+
+            <p class="empty-row">
+              No published {{ group.title.toLowerCase() }}
+              projects yet.
+            </p>
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+  </div>
+</section>

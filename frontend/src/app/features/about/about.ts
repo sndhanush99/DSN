@@ -313,4 +313,10 @@ export class About implements AfterViewInit, OnDestroy {
     this.revealedElements.clear();
 
   }
+
+  readonly workLinks = [
+  '#work-software',
+  '#work-photography',
+  '#work-video',
+] as const;
 }

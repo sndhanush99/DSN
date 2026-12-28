@@ -1,0 +1,76 @@
+<section class="page-container detail-page" aria-labelledby="detail-title">
+  <a class="back-link" [routerLink]="['/work', group()]">← Back to {{ groupTitle() }}</a>
+  <p class="section-label">{{ groupTitle() }}</p>
+  <h1 #heading id="detail-title" tabindex="-1" class="font-display">{{ project()?.title ?? 'Project not found' }}</h1>
+  @if (project(); as item) {
+    <p class="intro">{{ item.description }}</p>
+    @if (item.status) { <p class="status">{{ item.status }}</p> }
+    <div class="actions">
+      @if (liveUrl(); as url) {
+        <a class="primary-action" [href]="url" target="_blank" rel="noopener noreferrer">Open Project ↗</a>
+      }
+      @if (repositoryUrl(); as url) {
+        <a [href]="url" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a>
+      }
+      @if (driveUrl(); as url) {
+        <a class="primary-action" [href]="url" target="_blank" rel="noopener noreferrer">
+          {{ group() === 'photography' ? 'View Complete Album on Google Drive' : 'Watch Full Video on Google Drive' }} ↗
+        </a>
+      }
+      @if (videoUrl(); as url) {
+        <a [href]="url" target="_blank" rel="noopener noreferrer">Watch Full Video ↗</a>
+      }
+    </div>
+    @if (item.thumbnail; as image) {
+      @if (failedCover() !== image.src) {
+        <img class="detail-cover" [src]="image.src" [alt]="image.alt" [width]="image.width" [height]="image.height" decoding="async" loading="lazy" (error)="failedCover.set(image.src)">
+      }
+    }
+    @if (group() === 'video' && item.previewUrl && failedPreview() !== item.previewUrl) {
+      <section class="detail-section" aria-labelledby="preview-title">
+        <h2 id="preview-title">Video Preview</h2>
+        <video controls playsinline preload="none" [attr.poster]="item.thumbnail?.src ?? null"
+               [src]="item.previewUrl" (error)="failedPreview.set(item.previewUrl ?? null)">
+          @if (item.previewCaptionsUrl) { <track kind="captions" srclang="en" label="English" [src]="item.previewCaptionsUrl"> }
+          Your browser does not support video playback.
+        </video>
+        @if (item.previewHasAudio === false) { <p class="muted">Silent preview.</p> }
+      </section>
+    }
+    @if (item.previewUrl && failedPreview() === item.previewUrl) {
+      <p class="muted" role="status">The video preview could not load. Use the full video link if available.</p>
+    }
+    @if (item.overview) {
+      <section class="detail-section"><h2>Overview</h2><p>{{ item.overview }}</p></section>
+    }
+    @if (item.problem) {
+      <section class="detail-section"><h2>Problem and purpose</h2><p>{{ item.problem }}</p></section>
+    }
+    @if (item.features?.length) {
+      <section class="detail-section"><h2>Key Features</h2><ul class="feature-list">
+        @for (feature of item.features; track feature) { <li>{{ feature }}</li> }
+      </ul></section>
+    }
+    @if (item.technologies.length) {
+      <section class="detail-section"><h2>Technology Stack</h2><ul class="tech-list">
+        @for (tech of item.technologies; track tech) { <li>{{ tech }}</li> }
+      </ul></section>
+    }
+    @if (item.architecture) {
+      <section class="detail-section"><h2>Technical Architecture</h2><p>{{ item.architecture }}</p></section>
+    }
+    @if (item.learnings?.length) {
+      <section class="detail-section"><h2>Learnings</h2><ul class="feature-list">
+        @for (learning of item.learnings; track learning) { <li>{{ learning }}</li> }
+      </ul></section>
+    }
+    @if (item.gallery?.length) {
+      <section class="detail-section" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">{{ group() === 'software' ? 'Project Gallery' : 'Gallery' }}</h2>
+        <app-image-lightbox [images]="item.gallery ?? []"></app-image-lightbox>
+      </section>
+    }
+  } @else {
+    <p class="intro">This project does not exist or has not been published.</p>
+  }
+</section>

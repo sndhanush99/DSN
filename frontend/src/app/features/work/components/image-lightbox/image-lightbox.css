@@ -1,0 +1,15 @@
+.image-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; }
+.image-button { display:block; padding:0; border:1px solid var(--color-border,#333); border-radius:.7rem; overflow:hidden; background:#181818; cursor:zoom-in; }
+.image-button img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; transition:transform .4s ease; }
+.unavailable { min-height:10rem; display:grid; place-items:center; color:#bbb; }
+.viewer { position:fixed; inset:0; margin:auto; width:min(94vw,64rem); max-height:94dvh; overflow:auto; background:#101010; color:#fff; border:1px solid #555; border-radius:1rem; padding:1rem; }
+.viewer::backdrop { background:#000d; }
+.viewer-content { display:grid; justify-items:center; gap:1rem; }
+.viewer-content img { width:auto; max-width:100%; height:auto; max-height:70dvh; object-fit:contain; }
+.viewer button { min-width:44px; min-height:44px; border:1px solid #555; border-radius:.5rem; padding:.4rem; color:#fff; background:#222; }
+.viewer button:disabled { opacity:.5; }
+.close-button { justify-self:end; font-size:1.5rem; }
+.viewer-controls { display:flex; align-items:center; gap:1rem; }
+button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+@media(hover:hover) and (pointer:fine) { .image-button:hover img { transform:scale(1.035); } }
+@media(prefers-reduced-motion:reduce) { .image-button img { transition:none; transform:none!important; } }

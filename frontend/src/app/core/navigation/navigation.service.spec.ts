@@ -125,6 +125,7 @@ describe('Navigation configuration', () => {
       'home',
 
       'about',
+      'work',
 
     ]);
 

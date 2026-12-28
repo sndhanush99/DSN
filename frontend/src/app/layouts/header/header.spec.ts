@@ -159,7 +159,7 @@ describe('Header', () => {
       '.desktop-navigation [aria-disabled="true"]',
     );
 
-    expect(disabled.length).toBe(1);
+    expect(disabled.length).toBe(0);
   });
 
   it('should render the disabled contact CTA with its arrow icon', () => {
@@ -268,12 +268,12 @@ describe('Header', () => {
     ).toBe(4);
   });
 
-  it('should keep two mobile destinations disabled', () => {
+  it('should keep Contact destination disabled on mobile', () => {
     expect(
       element.querySelectorAll(
         '.mobile-nav-link[aria-disabled="true"]',
       ).length,
-    ).toBe(2);
+    ).toBe(1);
   });
 
   it('should restore body scrolling on destruction', () => {

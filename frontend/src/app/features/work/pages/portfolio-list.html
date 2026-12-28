@@ -1,0 +1,17 @@
+<section class="page-container portfolio-page" aria-labelledby="portfolio-title">
+  <a routerLink="/" fragment="work" class="back-link">← Back to Work</a>
+  <p class="section-label">{{ group().title }}</p>
+  <h1 #title id="portfolio-title" tabindex="-1" class="font-display">{{ group().heading }}</h1>
+  <div class="category-switch" aria-label="Portfolio categories">
+    <a routerLink="/work/software" [attr.aria-current]="group().id === 'software' ? 'page' : null">Software</a>
+    <a routerLink="/work/photography" [attr.aria-current]="group().id === 'photography' ? 'page' : null">Photography</a>
+    <a routerLink="/work/video" [attr.aria-current]="group().id === 'video' ? 'page' : null">Video</a>
+  </div>
+  <div class="project-grid">
+    @for (project of projects(); track project.id) {
+      <app-project-card [project]="project"></app-project-card>
+    } @empty {
+      <p class="empty-state">No projects have been published in this collection yet.</p>
+    }
+  </div>
+</section>

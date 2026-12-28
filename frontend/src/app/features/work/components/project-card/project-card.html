@@ -1,0 +1,33 @@
+<article class="project-card">
+  <a class="project-link" [routerLink]="['/work', group(), project().id]"
+     [attr.aria-label]="action() + ': ' + project().title">
+    <div class="project-media">
+      @if (thumbnail(); as image) {
+        <img [src]="image.src" [alt]="image.alt" [width]="image.width" [height]="image.height"
+             loading="lazy" decoding="async" (error)="failedSrc.set(image.src)">
+      } @else {
+        <div class="media-fallback" aria-hidden="true">
+          <span>{{ group() === 'software' ? 'DSN.' : project().title }}</span>
+        </div>
+      }
+      @if (group() === 'video') {
+        <span class="play-mark" aria-hidden="true">▶</span>
+      }
+    </div>
+    <div class="project-content">
+      @if (project().status) {
+        <p class="project-status font-mono">{{ project().status }}</p>
+      }
+      <h3 class="font-display">{{ project().title }}</h3>
+      <p class="project-description">{{ project().description }}</p>
+      @if (project().technologies.length) {
+        <ul class="tech-list" aria-label="Technologies">
+          @for (tech of project().technologies; track tech) {
+            <li>{{ tech }}</li>
+          }
+        </ul>
+      }
+      <span class="project-action">{{ action() }} <span aria-hidden="true">↗</span></span>
+    </div>
+  </a>
+</article>

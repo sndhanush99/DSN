@@ -14,6 +14,10 @@ export const routes: Routes = [
         title: 'DSN — Beyond the Code'
       },
       {
+        path: 'work',
+        loadChildren: () => import('./features/work/portfolio.routes').then(m => m.PORTFOLIO_ROUTES),
+      },
+      {
         path: '**',
         redirectTo: ''
       }

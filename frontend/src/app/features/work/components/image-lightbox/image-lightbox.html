@@ -1,0 +1,29 @@
+<div class="image-grid">
+  @for (image of images(); track $index; let index = $index) {
+    <button #trigger class="image-button" type="button" (click)="open(index, trigger)" [attr.aria-label]="'Open image: ' + image.alt">
+      @if (!failed().has(image.src)) {
+        <img [src]="image.src" [alt]="image.alt" [width]="image.width" [height]="image.height" loading="lazy" decoding="async" (error)="markFailed(image.src)">
+      } @else {
+        <span class="unavailable">Image unavailable</span>
+      }
+    </button>
+  }
+</div>
+<dialog #viewer class="viewer" aria-label="Image gallery" (keydown)="key($event)" (close)="restoreFocus()">
+  <div class="viewer-content">
+    <button class="close-button" type="button" (click)="close()" aria-label="Close gallery" autofocus>×</button>
+    @if (current(); as image) {
+      @if (!failed().has(image.src)) {
+        <img [src]="image.src" [alt]="image.alt" [width]="image.width" [height]="image.height" (error)="markFailed(image.src)">
+      } @else {
+        <p>Image unavailable.</p>
+      }
+      <p>{{ image.alt }}</p>
+      <div class="viewer-controls">
+        <button type="button" (click)="step(-1)" [disabled]="images().length < 2" aria-label="Previous image">←</button>
+        <span aria-live="polite">{{ index() + 1 }} / {{ images().length }}</span>
+        <button type="button" (click)="step(1)" [disabled]="images().length < 2" aria-label="Next image">→</button>
+      </div>
+    }
+  </div>
+</dialog>

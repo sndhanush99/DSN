@@ -176,7 +176,7 @@ describe('Home', () => {
 
   });
 
-  it('should keep unfinished CTA destinations disabled', () => {
+  it('should enable Work and keep Contact CTA disabled', () => {
 
     const buttons = Array.from(
       element.querySelectorAll<HTMLButtonElement>(
@@ -184,7 +184,11 @@ describe('Home', () => {
       ),
     );
 
-    expect(buttons.length).toBe(2);
+    expect(buttons.length).toBe(1);
+
+    expect(
+      element.querySelector('a.hero-cta[href="#work"]'),
+    ).not.toBeNull();
 
     expect(
       buttons.every(button => button.disabled),
