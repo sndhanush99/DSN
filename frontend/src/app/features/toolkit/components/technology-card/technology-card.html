@@ -1,0 +1,18 @@
+<article class="technology-card" [attr.aria-labelledby]="'toolkit-card-' + category().id">
+  <h3 class="font-display" [id]="'toolkit-card-' + category().id">
+    {{ category().title }}
+  </h3>
+
+  @for (group of groups(); track group.stage) {
+    <div class="technology-group">
+      <p class="stage-label font-mono">{{ group.label }}</p>
+      <ul class="technology-list" [attr.aria-label]="group.label">
+        @for (technology of group.technologies; track technology.id) {
+          <li class="technology-chip" [class.future]="group.stage === 'planned'">
+            {{ technology.name }}
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</article>
