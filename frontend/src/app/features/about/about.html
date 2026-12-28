@@ -1,0 +1,170 @@
+<section
+  #aboutSection
+  id="about"
+  tabindex="-1"
+  aria-labelledby="about-heading"
+  class="about-section section-spacing"
+>
+
+  <div class="page-container">
+
+    <!-- Section introduction -->
+
+    <header
+      class="about-header"
+      data-about-reveal
+    >
+
+      <p class="section-label about-label">
+        About Me
+      </p>
+
+      <h2
+        id="about-heading"
+        class="about-title font-display"
+      >
+        Where logic meets
+        <span>creativity.</span>
+      </h2>
+
+    </header>
+
+    <!-- Editorial introduction -->
+
+    <div class="about-editorial">
+
+      <figure
+        class="about-portrait-frame"
+        [class.portrait-unavailable]="portraitUnavailable()"
+        data-about-reveal
+      >
+
+        <img
+          class="about-portrait"
+          src="/assets/images/about/about-portrait.webp"
+          alt="Portrait of Dhanush SN"
+          width="900"
+          height="1200"
+          loading="lazy"
+          decoding="async"
+          (error)="onPortraitError()"
+        />
+
+        <div
+          class="about-portrait-fallback"
+          aria-hidden="true"
+        >
+          DSN.
+        </div>
+
+      </figure>
+
+      <div
+        class="about-copy"
+        data-about-reveal
+      >
+
+        <p class="about-introduction">
+          I'm Dhanush, a software developer with a passion
+          for technology, photography and visual storytelling.
+        </p>
+
+        <p class="about-description">
+          I enjoy exploring the intersection of engineering
+          and creativity, combining technical problem-solving
+          with a visual perspective.
+        </p>
+
+        <p class="about-description">
+          Beyond writing code, photography and video editing
+          allow me to explore different perspectives,
+          communicate ideas and tell stories through visuals.
+        </p>
+
+        <div class="about-philosophy">
+
+          <p class="about-philosophy-text">
+            I build. I capture. I create.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Professional and creative identity -->
+
+    <div class="about-identities">
+
+      <h3
+        class="about-identities-title font-display"
+        data-about-reveal
+      >
+        What I do
+      </h3>
+
+      <div class="about-grid">
+
+        @for (identity of identities; track identity.id) {
+
+          <article
+            class="ui-card about-card"
+            [attr.data-identity]="identity.id"
+            data-about-reveal
+          >
+
+            <div class="about-card-icon" aria-hidden="true">
+
+              @switch (identity.id) {
+
+                @case ('engineering') {
+                  <span class="about-code-icon">&lt;/&gt;</span>
+                }
+
+                @case ('photography') {
+                  <span class="about-camera-icon"></span>
+                }
+
+                @case ('editing') {
+                  <span class="about-play-icon">▶</span>
+                }
+
+              }
+
+            </div>
+
+            <h4 class="about-card-title font-display">
+              {{ identity.title }}
+            </h4>
+
+            <p class="about-card-description">
+              {{ identity.description }}
+            </p>
+
+            <ul
+              class="about-tags"
+              aria-label="Areas of interest"
+            >
+
+              @for (interest of identity.interests; track interest) {
+
+                <li class="tech-tag">
+                  {{ interest }}
+                </li>
+
+              }
+
+            </ul>
+
+          </article>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>

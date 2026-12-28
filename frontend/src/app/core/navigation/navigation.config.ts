@@ -17,11 +17,11 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     enabled: true,
   },
   {
-    id: 'about',
-    label: 'About',
-    variant: 'link',
-    enabled: false,
-  },
+  id: 'about',
+  label: 'About',
+  variant: 'link',
+  enabled: true,
+},
   {
     id: 'work',
     label: 'Work',

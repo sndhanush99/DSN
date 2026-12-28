@@ -192,11 +192,11 @@ describe('Home', () => {
 
   });
 
-  it('should not render scroll navigation to unfinished sections', () => {
+  it('should render scroll navigation to the About section', () => {
 
     expect(
-      element.querySelector('.hero-scroll-link'),
-    ).toBeNull();
+      element.querySelector('a.hero-scroll-link[href="#about"]'),
+    ).not.toBeNull();
 
   });
 
