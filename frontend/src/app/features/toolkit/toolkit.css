@@ -1,11 +1,11 @@
 :host { display: block; }
 .toolkit-section {
-  padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 7vw, 6rem);
+  padding-block: var(--section-compact);
   scroll-margin-top: 6rem;
 }
-.toolkit-heading { max-width: 72rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+.toolkit-heading { max-width: 72rem; margin-bottom: var(--section-heading-gap); }
 .toolkit-heading h2 {
-  font-size: clamp(2.8rem, 8vw, 7rem);
+  font-size: var(--section-heading-size);
   font-weight: 700;
   letter-spacing: -.065em;
   line-height: .98;

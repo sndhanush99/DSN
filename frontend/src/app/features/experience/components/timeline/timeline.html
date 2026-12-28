@@ -1,0 +1,39 @@
+<section class="timeline" [attr.aria-labelledby]="'timeline-' + group().id">
+  @if (pageMode()) {
+    <h2 class="sr-only" [id]="'timeline-' + group().id">{{ group().heading }}</h2>
+  } @else {
+    <h3 [id]="'timeline-' + group().id" class="font-display">{{ group().heading }}</h3>
+  }
+  @if (group().entries.length) {
+    <ol class="timeline-list">
+      @for (entry of group().entries; track entry.id) {
+        <li class="timeline-item">
+          <article class="milestone">
+            @if (dateLabel(entry)) { <p class="date font-mono">{{ dateLabel(entry) }}</p> }
+            @if (pageMode()) { <h3 class="entry-title">{{ entry.title }}</h3> } @else { <h4 class="entry-title">{{ entry.title }}</h4> }
+            <p class="organization">{{ entry.organization }}</p>
+            @if (entry.employmentType || entry.location) {
+              <p class="detail">{{ entry.employmentType }}{{ entry.employmentType && entry.location ? ' · ' : '' }}{{ entry.location }}</p>
+            }
+            @if (entry.description) { <p class="detail">{{ entry.description }}</p> }
+            @if (entry.highlights?.length) {
+              <ul class="highlights">
+                @for (highlight of entry.highlights; track $index) { <li>{{ highlight }}</li> }
+              </ul>
+            }
+            @if (entry.technologies?.length) {
+              <ul class="tags" aria-label="Relevant technologies">
+                @for (technology of entry.technologies; track $index) { <li>{{ technology }}</li> }
+              </ul>
+            }
+            @if (safeHttps(entry.credentialUrl); as url) {
+              <a class="credential" [href]="url" target="_blank" rel="noopener noreferrer">View credential ↗</a>
+            }
+          </article>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="empty">{{ group().emptyMessage }}</p>
+  }
+</section>

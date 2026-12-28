@@ -54,7 +54,7 @@ describe('DesktopNavigation', () => {
       .toBe('location');
   });
 
-  it('should not create links for disabled destinations', () => {
+ it('should create links for all implemented destinations', () => {
     expect(
       element.querySelectorAll('.desktop-navigation a').length,
     ).toBe(3);
@@ -65,9 +65,19 @@ describe('DesktopNavigation', () => {
       ).length,
     ).toBe(0);
 
-    expect(
-      element.querySelector('a.contact-cta'),
-    ).toBeNull();
+    const contactLink = element.querySelector(
+  'a.contact-cta',
+);
+
+expect(contactLink).not.toBeNull();
+
+expect(
+  contactLink?.getAttribute('href'),
+).toBe('#contact');
+
+expect(
+  contactLink?.getAttribute('aria-disabled'),
+).not.toBe('true');
   });
 
   it('should delegate Home navigation to the navigation service', () => {

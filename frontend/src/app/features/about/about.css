@@ -8,9 +8,13 @@
   border-top: 1px solid var(--color-border);
 }
 
+#about {
+  padding-bottom: var(--section-compact);
+}
+
 .about-header {
   max-width: 68rem;
-  margin-bottom: var(--space-2xl);
+  margin-bottom: var(--section-heading-gap);
 }
 
 .about-label {
@@ -19,7 +23,7 @@
 
 .about-title {
   margin: 0;
-  font-size: clamp(2.75rem, 6.5vw, 6.5rem);
+  font-size: var(--section-heading-size);
   font-weight: 700;
   line-height: 0.98;
   letter-spacing: -0.065em;
@@ -42,7 +46,7 @@
   overflow: hidden;
   aspect-ratio: 3 / 4;
   margin: 0;
-  max-height: 580px;
+  max-height: 500px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
@@ -60,10 +64,7 @@
   transition: transform var(--motion-slow) var(--ease-standard);
 }
 
-.about-portrait-fallback {
-  display: none;
-}
-
+.about-portrait-fallback,
 .portrait-unavailable .about-portrait {
   display: none;
 }
@@ -86,7 +87,7 @@
 
 .about-introduction {
   margin: 0 0 var(--space-lg);
-  font-size: clamp(1.375rem, 2.5vw, 2rem);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
   line-height: 1.4;
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -109,7 +110,7 @@
 .about-philosophy-text {
   color: var(--color-foreground);
   font-family: var(--font-display);
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
   font-weight: 500;
 }
 
@@ -119,7 +120,7 @@
 
 .about-identities-title {
   margin-bottom: var(--space-lg);
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
   font-weight: 600;
   letter-spacing: -0.04em;
 }
@@ -135,9 +136,23 @@
   flex-direction: column;
   min-width: 0;
   gap: var(--space-md);
-  transition:
-    background-color var(--motion-normal) var(--ease-standard),
-    border-color var(--motion-normal) var(--ease-standard);
+  transition: var(--motion-normal) var(--ease-standard);
+  transition-property: background-color, border-color;
+}
+
+.about-card-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: 0.3s ease;
+  transition-property: transform, border-color, background-color;
+}
+
+.about-card-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
 }
 
 .about-card-icon {
@@ -152,6 +167,10 @@
 
 .about-code-icon {
   font-family: var(--font-mono);
+}
+
+.about-code-icon,
+.about-play-icon {
   font-size: 1.125rem;
 }
 
@@ -172,13 +191,9 @@
   border-radius: 50%;
 }
 
-.about-play-icon {
-  font-size: 1.125rem;
-}
-
 .about-card-title {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: 1.2rem;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
@@ -197,6 +212,8 @@
   padding-top: var(--space-sm);
 }
 
+/* Responsive layouts */
+
 @media (min-width: 48rem) {
   .about-editorial {
     grid-template-columns:
@@ -210,13 +227,15 @@
 
 @media (min-width: 64rem) {
   .about-editorial {
-    gap: var(--space-3xl);
+    gap: var(--space-2xl);
   }
 
   .about-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Hover interactions */
 
 @media (hover: hover) and (pointer: fine) {
   .about-portrait-frame:hover .about-portrait {
@@ -227,58 +246,24 @@
     background: var(--color-elevated, #242424);
     border-color: var(--color-muted);
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-portrait,
-  .about-card {
-    transition: none;
-  }
-
-  .about-portrait-frame:hover .about-portrait {
-    transform: none;
-  }
-}
-
-#about {
-  padding-bottom: clamp(1.5rem, 3vw, 3rem);
-}
-
-.about-card-link {
-  display: block;
-  height: 100%;
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-
-  transition:
-    transform 0.3s ease,
-    border-color 0.3s ease,
-    background-color 0.3s ease;
-}
-
-.about-card-link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 5px;
-}
-
-@media (hover: hover) and (pointer: fine) {
 
   .about-card-link:hover {
     transform: translateY(-6px);
-    border-color: var(--color-foreground, #ffffff);
+    border-color: var(--color-foreground, #fff);
   }
-
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Motion accessibility */
 
+@media (prefers-reduced-motion: reduce) {
+  .about-portrait,
+  .about-card,
   .about-card-link {
     transition: none;
   }
 
+  .about-portrait-frame:hover .about-portrait,
   .about-card-link:hover {
     transform: none;
   }
-
 }

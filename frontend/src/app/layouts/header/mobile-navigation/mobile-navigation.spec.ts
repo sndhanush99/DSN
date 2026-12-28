@@ -85,12 +85,12 @@ describe('MobileNavigation', () => {
     ]);
   });
 
-  it('should keep incomplete destinations disabled', () => {
+  it("should have no disabled mobile destinations once Contact is available", () => {
     expect(
       element.querySelectorAll(
         '.mobile-nav-link[aria-disabled="true"]',
       ).length,
-    ).toBe(1);
+    ).toBe(0);
   });
 
   it('should mark Home as the current location', () => {

@@ -1,0 +1,30 @@
+<section
+  id="experience"
+  #experienceSection
+  tabindex="-1"
+  class="experience-section bg-background text-foreground"
+  aria-labelledby="experience-title"
+>
+  <div class="page-container">
+    <p class="section-label">Experience</p>
+    <h2 id="experience-title" class="font-display">The journey so far.</h2>
+    <div class="experience-grid">
+      @for (group of groups; track group.id) {
+        <app-timeline [group]="group"></app-timeline>
+      }
+      <div class="experience-links">
+        <a class="experience-link" routerLink="/education">
+          <span>View Education</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="experience-link" routerLink="/certifications">
+          <span>View Certifications</span><span aria-hidden="true">↗</span>
+        </a>
+        @if (resume) {
+          <a class="experience-link" [href]="resume" download>
+            <span>Download résumé</span><span aria-hidden="true">↓</span>
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</section>

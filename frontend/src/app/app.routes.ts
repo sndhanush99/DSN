@@ -18,6 +18,18 @@ export const routes: Routes = [
         loadChildren: () => import('./features/work/portfolio.routes').then(m => m.PORTFOLIO_ROUTES),
       },
       {
+        path: 'education',
+        loadComponent: () => import('./features/experience/pages/learning-page').then(m => m.LearningPage),
+        data: { kind: 'education' },
+        title: 'Education — DSN',
+      },
+      {
+        path: 'certifications',
+        loadComponent: () => import('./features/experience/pages/learning-page').then(m => m.LearningPage),
+        data: { kind: 'certification' },
+        title: 'Certifications — DSN',
+      },
+      {
         path: '**',
         redirectTo: ''
       }

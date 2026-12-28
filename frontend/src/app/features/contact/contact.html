@@ -1,0 +1,56 @@
+<section id="contact" #contactSection tabindex="-1" class="contact-section bg-background text-foreground" aria-labelledby="contact-title">
+  <div class="page-container">
+    <p class="section-label">Contact</p>
+    <h2 id="contact-title" class="font-display">Let's create.</h2>
+    <div class="contact-grid">
+      <div class="contact-intro">
+        <h3 class="font-display">Let's talk.</h3>
+        <p>For software projects, photography, video editing and creative collaborations.</p>
+        @if (email) {
+          <a class="contact-address" [href]="emailLink">{{ email }}</a>
+        } @else {
+          <p class="muted">Direct contact details will be added here.</p>
+        }
+        @if (links.length) {
+          <ul class="social-links" aria-label="Public profiles">
+            @for (link of links; track link.url) {
+              <li><a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }} ↗</a></li>
+            }
+          </ul>
+        }
+      </div>
+
+      <form class="contact-form" [formGroup]="form" (ngSubmit)="sendMessage()" novalidate aria-label="Send a contact message">
+        <div class="field">
+          <label for="contact-name">Your name</label>
+          <input id="contact-name" type="text" formControlName="name" maxlength="100" autocomplete="name" required
+            [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" aria-describedby="contact-name-error">
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <p class="field-error" id="contact-name-error">Enter your name.</p>
+          } @else { <span id="contact-name-error" hidden></span> }
+        </div>
+        <div class="field">
+          <label for="contact-email">Email address</label>
+          <input id="contact-email" type="email" formControlName="email" maxlength="254" autocomplete="email" required
+            [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" aria-describedby="contact-email-error">
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <p class="field-error" id="contact-email-error">Enter a valid email address.</p>
+          } @else { <span id="contact-email-error" hidden></span> }
+        </div>
+        <div class="field">
+          <label for="contact-message">Your message</label>
+          <textarea id="contact-message" formControlName="message" maxlength="1500" rows="5" required
+            [attr.aria-invalid]="form.controls.message.touched && form.controls.message.invalid" aria-describedby="contact-message-error"></textarea>
+          @if (form.controls.message.touched && form.controls.message.invalid) {
+            <p class="field-error" id="contact-message-error">Enter a message (up to 1,500 characters).</p>
+          } @else { <span id="contact-message-error" hidden></span> }
+        </div>
+        <button class="prepare" type="submit" [disabled]="!email">Send Message <span aria-hidden="true">↗</span></button>
+        <p class="form-note">Opens your email app with your message ready to send.</p>
+        @if (status()) {
+          <p class="form-note" role="status">{{ status() }}</p>
+        }
+      </form>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+:host { display:block; }
+.contact-section { padding-block:var(--section-compact) clamp(2rem,4vw,4rem); scroll-margin-top:6rem; }
+h2 { font-size:var(--section-heading-size); font-weight:700; letter-spacing:-.07em; line-height:.95; margin:.7rem 0 var(--section-heading-gap); }
+.contact-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:1.5rem; max-width:1200px; }
+.contact-intro { display:grid; align-content:start; gap:1rem; min-width:0; }
+.contact-intro h3 { font-size:clamp(1.35rem,2.6vw,1.85rem); font-weight:600; letter-spacing:-.04em; }
+.contact-intro p,.form-note { color:var(--color-muted,#aaa); line-height:1.6; }
+.contact-address { overflow-wrap:anywhere; text-decoration:underline; }
+.social-links { display:flex; flex-wrap:wrap; gap:.75rem; list-style:none; padding:0; }
+.social-links a { border-bottom:1px solid currentColor; display:inline-flex; min-height:44px; align-items:center; }
+.contact-form { display:grid; gap:.8rem; min-width:0; border:1px solid var(--color-border,#333); border-radius:1rem; padding:clamp(1rem,2vw,1.5rem); background:var(--color-surface,#111); }
+.field { display:grid; gap:.4rem; }
+label { font-size:.9rem; font-weight:500; }
+input,textarea { width:100%; min-width:0; border:1px solid var(--color-border,#444); border-radius:.55rem; padding:.75rem; background:var(--color-background,#080808); color:var(--color-foreground,#eee); font:inherit; }
+textarea { resize:vertical; }
+[aria-invalid="true"] { border-color:#e5a0a0; }
+.field-error { font-size:.8rem; color:#f0b7b7; }
+.form-note { font-size:.85rem; }
+.prepare { min-height:44px; display:inline-flex; justify-content:center; align-items:center; gap:.6rem; border-radius:2rem; border:1px solid var(--color-border,#555); padding:.7rem 1rem; font-weight:600; font-size:.9rem; text-decoration:none; cursor:pointer; }
+.prepare { background:var(--color-foreground,#fff); color:var(--color-background,#080808); }
+.prepare:disabled { opacity:.55; cursor:not-allowed; }
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+@media(min-width:768px) { .contact-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); } }
