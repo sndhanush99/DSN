@@ -1,0 +1,7 @@
+<section class="learning-page" aria-labelledby="learning-title">
+  <div class="page-container">
+    <a class="back-link" routerLink="/" fragment="experience">← Back to Experience</a>
+    <h1 id="learning-title" #pageTitle tabindex="-1">{{ group.heading }}</h1>
+    <app-timeline [group]="group" [pageMode]="true"></app-timeline>
+  </div>
+</section>

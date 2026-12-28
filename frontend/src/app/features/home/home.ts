@@ -35,11 +35,14 @@ import { About } from '../about/about';
 
 import { Work } from '../work/work';
 import { Toolkit } from '../toolkit/toolkit';
+import { Experience } from '../experience/experience';
+import { Contact } from '../contact/contact';
+
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [About, Work, Toolkit],
+  imports: [About, Work, Toolkit, Experience, Contact],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

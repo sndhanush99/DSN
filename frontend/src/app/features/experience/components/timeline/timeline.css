@@ -1,0 +1,18 @@
+:host { display: block; min-width: 0; }
+.timeline > h3 { font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 600; letter-spacing: -.035em; margin-bottom: 1.15rem; }
+.timeline-list { list-style: none; border-left: 1px solid var(--color-border,#333); padding: 0 0 0 1.25rem; margin: 0; display: grid; gap: 1rem; }
+.timeline-item { position: relative; }
+.timeline-item::before { content: ''; position: absolute; width: .6rem; height: .6rem; left: -1.58rem; top: 1.4rem; border-radius: 50%; background: var(--color-foreground,#eee); }
+.milestone, .empty { border: 1px solid var(--color-border,#333); padding: clamp(.9rem,1.5vw,1.2rem); border-radius: .8rem; background: var(--color-surface,#111); }
+.milestone { display: grid; gap: .6rem; transition: border-color .25s ease; }
+.milestone .entry-title { font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
+.date { font-size: .75rem; color: var(--color-muted,#aaa); }
+.organization { font-weight: 500; }
+.detail,.highlights,.empty { color: var(--color-muted,#bbb); line-height: 1.65; font-size: .9rem; }
+.highlights { list-style: disc; padding-left: 1.1rem; }
+.tags { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+.tags li { border: 1px solid var(--color-border,#333); padding: .25rem .5rem; border-radius: 1rem; font-size: .75rem; }
+.credential { text-decoration: underline; text-underline-offset: .25rem; }
+.credential:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media(hover:hover) and (pointer:fine) { .milestone:hover { border-color:var(--color-muted,#aaa); } }
+@media(prefers-reduced-motion:reduce) { .milestone { transition:none; } }

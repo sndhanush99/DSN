@@ -96,7 +96,7 @@ describe('Navigation configuration', () => {
 
       variant: 'cta',
 
-      enabled: false,
+      enabled: true,
 
     });
 
@@ -112,7 +112,7 @@ describe('Navigation configuration', () => {
 
   });
 
-  it('should enable only implemented navigation destinations', () => {
+  it("should enable all implemented navigation destinations", () => {
 
     const enabled = NAVIGATION_ITEMS
 
@@ -120,14 +120,7 @@ describe('Navigation configuration', () => {
 
       .map(item => item.id);
 
-    expect(enabled).toEqual([
-
-      'home',
-
-      'about',
-      'work',
-
-    ]);
+    expect(enabled).toEqual(['home', 'about', 'work', 'contact']);
 
   });
 

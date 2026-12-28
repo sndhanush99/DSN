@@ -1,0 +1,10 @@
+<div class="page-container footer-actions">
+  @if (links.length) {
+    <ul aria-label="Social profiles" class="footer-socials">
+      @for (link of links; track link.url) {
+        <li><a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }} ↗</a></li>
+      }
+    </ul>
+  }
+  <a class="back-top" href="/#home" (click)="backToTop($event)">Back to top <span aria-hidden="true">↑</span></a>
+</div>

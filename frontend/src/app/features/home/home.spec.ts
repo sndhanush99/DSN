@@ -176,25 +176,35 @@ describe('Home', () => {
 
   });
 
-  it('should enable Work and keep Contact CTA disabled', () => {
+it('should enable both Work and Contact CTAs', () => {
 
-    const buttons = Array.from(
-      element.querySelectorAll<HTMLButtonElement>(
-        'button.hero-cta',
-      ),
-    );
+  const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(buttons.length).toBe(1);
+  const hero = compiled.querySelector('#home');
 
-    expect(
-      element.querySelector('a.hero-cta[href="#work"]'),
-    ).not.toBeNull();
+  expect(hero).not.toBeNull();
 
-    expect(
-      buttons.every(button => button.disabled),
-    ).toBe(true);
+  const workLink = hero?.querySelector(
+    'a[href$="#work"]',
+  );
 
-  });
+  const contactLink = hero?.querySelector(
+    'a[href$="#contact"]',
+  );
+
+  expect(workLink).not.toBeNull();
+
+  expect(contactLink).not.toBeNull();
+
+  expect(
+    workLink?.getAttribute('aria-disabled'),
+  ).not.toBe('true');
+
+  expect(
+    contactLink?.getAttribute('aria-disabled'),
+  ).not.toBe('true');
+
+});
 
   it('should render scroll navigation to the About section', () => {
 

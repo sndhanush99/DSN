@@ -41,27 +41,27 @@ describe('Navigation Configuration', () => {
     ).toBe(true);
   });
 
-  it('should contain the expected desktop navigation labels', () => {
+  it('should provide the approved desktop navigation labels', () => {
     const labels = DESKTOP_NAVIGATION_ITEMS.map(
       item => item.label
     );
 
     expect(labels).toEqual([
-      'Home',
-      'About',
-      'Work',
-    ]);
+  'Home',
+  'About',
+  'Work',
+]);
   });
 
   it('should define the contact call-to-action', () => {
-    expect(CONTACT_NAVIGATION_ITEM).toMatchObject({
-      id: 'contact',
-      label: "Let's talk",
-      mobileLabel: 'Contact',
-      variant: 'cta',
-      enabled: false,
-    });
+  expect(CONTACT_NAVIGATION_ITEM).toMatchObject({
+    id: 'contact',
+    label: "Let's talk",
+    mobileLabel: 'Contact',
+    variant: 'cta',
+    enabled: true,
   });
+});
 
   it('should include all navigation items in the mobile menu', () => {
     expect(MOBILE_NAVIGATION_ITEMS).toEqual(
@@ -74,7 +74,12 @@ describe('Navigation Configuration', () => {
       .filter(item => item.enabled)
       .map(item => item.id);
 
-    expect(enabledItems).toEqual(['home', 'about', 'work']);
+    expect(enabledItems).toEqual([
+  'home',
+  'about',
+  'work',
+  'contact',
+]);
   });
 
   it('should define exactly one call-to-action', () => {

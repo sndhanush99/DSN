@@ -37,9 +37,9 @@
      Typography Scale
      ---------------------------------------- */
 
-  --text-hero: clamp(4rem, 12vw, 10rem);
-  --text-section: clamp(2rem, 6vw, 4.5rem);
-  --text-card: 1.5rem;
+  --text-hero: clamp(3rem, 7.5vw, 7.5rem);
+  --text-section: clamp(2.25rem, 5.4vw, 5rem);
+  --text-card: 1.25rem;
 
   /* ----------------------------------------
      Border Radius
@@ -62,7 +62,10 @@
   --layout-columns: 4;
   --grid-gap: 1rem;
   --bento-columns: 1;
-  --section-spacing: 4rem;
+  --section-spacing: 2.5rem;
+  --section-heading-size: clamp(2.25rem, 5.4vw, 5rem);
+  --section-heading-gap: clamp(1.15rem, 2.5vw, 2rem);
+  --section-compact: clamp(1.5rem, 3vw, 2.5rem);
   --header-height: 4rem;
 
   /* Spacing scale */
@@ -101,7 +104,7 @@
     --layout-columns: 8;
     --grid-gap: 1.5rem;
     --bento-columns: 2;
-    --section-spacing: 6rem;
+    --section-spacing: 3.5rem;
     --header-height: 4.5rem;
   }
 }
@@ -114,7 +117,7 @@
     --layout-columns: 12;
     --grid-gap: 2rem;
     --bento-columns: 3;
-    --section-spacing: 8rem;
+    --section-spacing: 4.5rem;
     --header-height: 5rem;
   }
 }

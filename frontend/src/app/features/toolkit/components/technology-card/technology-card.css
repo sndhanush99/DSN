@@ -5,8 +5,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  padding: clamp(1rem, 2vw, 1.5rem);
+  gap: .8rem;
+  padding: clamp(.85rem, 1.5vw, 1.25rem);
   border: 1px solid var(--color-border, #303030);
   background: var(--color-surface, #111);
   border-radius: .85rem;
@@ -14,7 +14,7 @@
 }
 
 h3 {
-  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
   font-weight: 600;
   letter-spacing: -.035em;
   line-height: 1.25;

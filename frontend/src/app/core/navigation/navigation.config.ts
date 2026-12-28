@@ -33,7 +33,7 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     label: "Let's talk",
     mobileLabel: 'Contact',
     variant: 'cta',
-    enabled: false,
+    enabled: true,
   },
 ];
 

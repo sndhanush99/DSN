@@ -1,7 +1,7 @@
 :host { display:block; }
-.portfolio-page { padding-block:clamp(3rem,7vw,6rem); min-height:70vh; }
+.portfolio-page { padding-block:var(--section-spacing); min-height:70vh; }
 .back-link { display:inline-block; margin-bottom:2rem; color:var(--color-muted,#aaa); }
-h1 { font-size:clamp(2.9rem,9vw,7rem); letter-spacing:-.065em; line-height:1; margin:.5rem 0 2rem; font-weight:700; }
+h1 { font-size:var(--section-heading-size); letter-spacing:-.065em; line-height:1; margin:.5rem 0 2rem; font-weight:700; }
 .category-switch { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:2rem; }
 .category-switch a { border:1px solid var(--color-border,#333); border-radius:2rem; padding:.6rem 1rem; }
 .category-switch a[aria-current="page"] { background:var(--color-foreground,#fff); color:var(--color-background,#080808); }

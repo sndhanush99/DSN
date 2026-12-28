@@ -162,14 +162,29 @@ describe('Header', () => {
     expect(disabled.length).toBe(0);
   });
 
-  it('should render the disabled contact CTA with its arrow icon', () => {
-    const contact = element.querySelector(
-      '.contact-cta[aria-disabled="true"]',
-    );
+  it('should render the enabled contact CTA with its arrow icon', () => {
 
-    expect(contact).not.toBeNull();
-    expect(contact?.querySelector('.contact-arrow')).not.toBeNull();
-  });
+  const compiled = fixture.nativeElement as HTMLElement;
+
+  const contact = compiled.querySelector(
+    'a.contact-cta',
+  );
+
+  expect(contact).not.toBeNull();
+
+  expect(
+    contact?.getAttribute('href'),
+  ).toBe('#contact');
+
+  expect(
+    contact?.getAttribute('aria-disabled'),
+  ).not.toBe('true');
+
+  expect(
+    contact?.querySelector('.contact-arrow'),
+  ).not.toBeNull();
+
+});
 
   it('should render the expected mobile navigation labels', () => {
     const labels = Array.from(
@@ -268,13 +283,27 @@ describe('Header', () => {
     ).toBe(4);
   });
 
-  it('should keep Contact destination disabled on mobile', () => {
-    expect(
-      element.querySelectorAll(
-        '.mobile-nav-link[aria-disabled="true"]',
-      ).length,
-    ).toBe(1);
-  });
+  it('should enable the Contact destination on mobile', () => {
+
+  component.openMenu();
+
+  fixture.detectChanges();
+
+  const compiled = fixture.nativeElement as HTMLElement;
+
+  expect(
+    compiled.querySelectorAll(
+      '.mobile-nav-link[aria-disabled="true"]',
+    ).length,
+  ).toBe(0);
+
+  expect(
+    compiled.querySelector(
+      'a.mobile-nav-link[href$="#contact"]',
+    ),
+  ).not.toBeNull();
+
+});
 
   it('should restore body scrolling on destruction', () => {
     const original = document.body.style.overflow;

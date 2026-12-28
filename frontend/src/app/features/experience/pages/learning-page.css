@@ -1,0 +1,6 @@
+:host { display:block; }
+.learning-page { min-height:70vh; padding-block:var(--section-spacing); }
+.page-container { max-width:74rem; }
+.back-link { display:inline-flex; align-items:center; min-height:44px; color:var(--color-muted); margin-bottom:1rem; font-size:.9rem; }
+h1 { font-size:var(--section-heading-size); font-weight:700; line-height:1.05; letter-spacing:-.06em; margin:0 0 var(--section-heading-gap); }
+.back-link:hover { color:var(--color-foreground); text-decoration:underline; }
