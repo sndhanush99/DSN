@@ -69,12 +69,12 @@ describe('Navigation Configuration', () => {
     );
   });
 
-  it('should enable only the currently available home destination', () => {
+  it('should enable Home and About destinations', () => {
     const enabledItems = NAVIGATION_ITEMS
       .filter(item => item.enabled)
       .map(item => item.id);
 
-    expect(enabledItems).toEqual(['home']);
+    expect(enabledItems).toEqual(['home', 'about']);
   });
 
   it('should define exactly one call-to-action', () => {

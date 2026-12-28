@@ -57,13 +57,13 @@ describe('DesktopNavigation', () => {
   it('should not create links for disabled destinations', () => {
     expect(
       element.querySelectorAll('.desktop-navigation a').length,
-    ).toBe(1);
+    ).toBe(2);
 
     expect(
       element.querySelectorAll(
         '.desktop-navigation [aria-disabled="true"]',
       ).length,
-    ).toBe(2);
+    ).toBe(1);
 
     expect(
       element.querySelector('a.contact-cta'),

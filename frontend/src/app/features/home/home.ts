@@ -31,10 +31,12 @@ import {
   SectionId,
 } from '../../core/navigation/navigation.model';
 
+import { About } from '../about/about';
+
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [],
+  imports: [About],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
