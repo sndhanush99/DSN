@@ -1,0 +1,17 @@
+<section id="toolkit" #toolkitSection class="toolkit-section bg-background text-foreground" aria-labelledby="toolkit-title">
+  <div class="page-container">
+    <header class="toolkit-heading">
+      <p class="section-label">My Toolkit</p>
+      <h2 id="toolkit-title" class="font-display">Tools behind<br>the craft.</h2>
+      <p class="toolkit-intro">Technologies I use, explore and plan to build with.</p>
+    </header>
+
+    <div class="toolkit-grid">
+      @for (category of categories; track category.id) {
+        <div #revealTarget class="toolkit-cell" [class.wide]="category.wide">
+          <app-technology-card [category]="category"></app-technology-card>
+        </div>
+      }
+    </div>
+  </div>
+</section>
