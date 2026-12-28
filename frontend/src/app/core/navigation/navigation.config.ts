@@ -26,7 +26,7 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
     id: 'work',
     label: 'Work',
     variant: 'link',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'contact',

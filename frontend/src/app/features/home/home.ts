@@ -33,10 +33,12 @@ import {
 
 import { About } from '../about/about';
 
+import { Work } from '../work/work';
+
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [About],
+  imports: [About, Work],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

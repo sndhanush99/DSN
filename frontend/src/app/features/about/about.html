@@ -108,11 +108,10 @@
 
         @for (identity of identities; track identity.id) {
 
-          <article
-            class="ui-card about-card"
-            [attr.data-identity]="identity.id"
-            data-about-reveal
-          >
+          <a
+  [attr.href]="workLinks[$index]"
+  class="about-card-link"
+>
 
             <div class="about-card-icon" aria-hidden="true">
 
@@ -157,7 +156,7 @@
 
             </ul>
 
-          </article>
+          </a>
 
         }
 
