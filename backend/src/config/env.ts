@@ -1,0 +1,99 @@
+import { z } from 'zod';
+
+const originSchema = z.string().refine((value) => {
+  try {
+    const url = new URL(value);
+    return (
+      ['http:', 'https:'].includes(url.protocol) &&
+      url.origin === value
+    );
+  } catch {
+    return false;
+  }
+}, 'Expected an exact HTTP or HTTPS origin');
+
+const boolSchema = z.enum(['true', 'false']).transform((value) => value === 'true');
+
+const optionalEmail = z.preprocess(
+  (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.string().trim().email().max(254).optional()
+);
+
+const optionalKey = z.preprocess(
+  (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.string().trim().min(1).max(256).optional()
+);
+
+const envSchema = z.object({
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
+
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+
+  LOG_LEVEL: z
+    .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+    .default('info'),
+
+  CORS_ORIGINS: z.string()
+    .default('http://localhost:4200')
+    .transform((value) =>
+      value.split(',').map((origin) => origin.trim()).filter(Boolean)
+    )
+    .pipe(z.array(originSchema).min(1)),
+
+  JSON_BODY_LIMIT: z.enum(['8kb', '16kb', '32kb']).default('16kb'),
+
+  RATE_LIMIT_WINDOW_MS: z.coerce.number()
+    .int().min(1000).max(3600000).default(60000),
+
+  RATE_LIMIT_MAX: z.coerce.number()
+    .int().min(1).max(1000).default(100),
+
+  SWAGGER_ENABLED: boolSchema.optional(),
+  CONTACT_ENABLED: boolSchema.default(false),
+  CONTACT_PROVIDER: z.literal('resend').default('resend'),
+  CONTACT_FROM_EMAIL: optionalEmail,
+  CONTACT_TO_EMAIL: optionalEmail,
+  CONTACT_API_KEY: optionalKey,
+  CONTACT_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(10000),
+  CONTACT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).max(3600000).default(900000),
+  CONTACT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(20).default(5)
+}).superRefine((config, context) => {
+  if (!config.CONTACT_ENABLED) return;
+
+  for (const field of ['CONTACT_FROM_EMAIL', 'CONTACT_TO_EMAIL', 'CONTACT_API_KEY'] as const) {
+    if (!config[field]) {
+      context.addIssue({ code: 'custom', path: [field], message: 'Required when contact is enabled' });
+    }
+  }
+
+  // Never allow the Resend testing sender for an enabled production service.
+  if (config.NODE_ENV === 'production' && config.CONTACT_FROM_EMAIL?.toLowerCase().endsWith('@resend.dev')) {
+    context.addIssue({
+      code: 'custom', path: ['CONTACT_FROM_EMAIL'],
+      message: 'Production requires a verified sender domain'
+    });
+  }
+}).transform((config) => ({
+  ...config,
+  SWAGGER_ENABLED: config.SWAGGER_ENABLED ?? config.NODE_ENV !== 'production'
+}));
+
+export type AppConfig = z.infer<typeof envSchema>;
+
+export function parseEnv(
+  env: Record<string, unknown> = process.env
+): AppConfig {
+  const result = envSchema.safeParse(env);
+
+  if (!result.success) {
+    const fields = result.error.issues
+      .map((issue) => issue.path.join('.'))
+      .join(', ');
+
+    throw new Error(`Invalid environment configuration: ${fields}`);
+  }
+
+  return result.data;
+}
