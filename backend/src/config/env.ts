@@ -24,6 +24,29 @@ const optionalKey = z.preprocess(
   z.string().trim().min(1).max(256).optional()
 );
 
+const blankToUndefined = (value: unknown) =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
+const supabaseUrl = z.preprocess(
+  blankToUndefined,
+  z.string().trim().refine((value) => {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' &&
+        !url.username && !url.password &&
+        url.pathname === '/' && !url.search && !url.hash &&
+        (value === url.origin || value === url.origin + '/');
+    } catch {
+      return false;
+    }
+  }, 'Expected an HTTPS project origin').optional()
+);
+
+const publishableKey = z.preprocess(
+  blankToUndefined,
+  z.string().trim().regex(/^sb_publishable_[A-Za-z0-9_-]+$/).optional()
+);
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
@@ -51,6 +74,11 @@ const envSchema = z.object({
     .int().min(1).max(1000).default(100),
 
   SWAGGER_ENABLED: boolSchema.optional(),
+
+  PORTFOLIO_DATA_SOURCE: z.enum(['static', 'supabase']).default('static'),
+  SUPABASE_URL: supabaseUrl,
+  SUPABASE_PUBLISHABLE_KEY: publishableKey,
+
   CONTACT_ENABLED: boolSchema.default(false),
   CONTACT_PROVIDER: z.literal('resend').default('resend'),
   CONTACT_FROM_EMAIL: optionalEmail,
@@ -60,6 +88,14 @@ const envSchema = z.object({
   CONTACT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).max(3600000).default(900000),
   CONTACT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(20).default(5)
 }).superRefine((config, context) => {
+  if (config.PORTFOLIO_DATA_SOURCE === 'supabase') {
+    for (const field of ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'] as const) {
+      if (!config[field]) {
+        context.addIssue({ code: 'custom', path: [field], message: 'Required in Supabase mode' });
+      }
+    }
+  }
+
   if (!config.CONTACT_ENABLED) return;
 
   for (const field of ['CONTACT_FROM_EMAIL', 'CONTACT_TO_EMAIL', 'CONTACT_API_KEY'] as const) {
@@ -68,7 +104,6 @@ const envSchema = z.object({
     }
   }
 
-  // Never allow the Resend testing sender for an enabled production service.
   if (config.NODE_ENV === 'production' && config.CONTACT_FROM_EMAIL?.toLowerCase().endsWith('@resend.dev')) {
     context.addIssue({
       code: 'custom', path: ['CONTACT_FROM_EMAIL'],
