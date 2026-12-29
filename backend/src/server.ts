@@ -1,16 +1,19 @@
 import { createApp } from './app.js';
 import { parseEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
+import { createPortfolioRepository } from './config/supabase.js';
 
 try {
   const config = parseEnv();
   const logger = createLogger(config);
-  const app = createApp(config, logger);
+  const repository = createPortfolioRepository(config);
+  const app = createApp(config, logger, undefined, repository);
 
   const server = app.listen(config.PORT, '127.0.0.1', () => {
     logger.info({
       port: config.PORT,
-      environment: config.NODE_ENV
+      environment: config.NODE_ENV,
+      portfolioDataSource: config.PORTFOLIO_DATA_SOURCE
     }, 'DSN backend started');
   });
 

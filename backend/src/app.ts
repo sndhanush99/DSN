@@ -16,12 +16,21 @@ import { createHealthRouter } from './modules/health/health.routes.js';
 import { createApiRouter } from './routes/index.js';
 import { createDocsRouter } from './docs/docs.routes.js';
 import type { ContactProvider } from './modules/contact/contact.provider.js';
+import type { PortfolioRepository } from './modules/portfolio/portfolio.repository.js';
+import { createPortfolioRepository } from './config/supabase.js';
 
 export function createApp(
   config: AppConfig,
   logger = createLogger(config),
-  contactProvider?: ContactProvider
+  contactProvider?: ContactProvider,
+  portfolioRepository?: PortfolioRepository
 ) {
+  // Existing static fixtures remain the default for direct test construction.
+  // Supabase mode is never silently replaced by static data.
+  const repository = portfolioRepository ??
+    (config.PORTFOLIO_DATA_SOURCE === 'supabase'
+      ? createPortfolioRepository(config)
+      : undefined);
   const app = express();
 
   app.disable('x-powered-by');
@@ -84,7 +93,7 @@ export function createApp(
   }));
 
   app.use('/health', createHealthRouter());
-  app.use('/api/v1', createApiRouter(config, contactProvider));
+  app.use('/api/v1', createApiRouter(config, contactProvider, repository));
 
   if (config.SWAGGER_ENABLED) {
     app.use('/api-docs', createDocsRouter());
