@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { socketRateLimitKey } from '../../middleware/rate-limit.js';
 import type { AppConfig } from '../../config/env.js';
 import { validateInput } from '../../middleware/validate.js';
 import { sendError, sendSuccess } from '../../utils/api-response.js';
@@ -13,6 +14,7 @@ export function createChatRouter(config: AppConfig) {
   const service = new ChatService(config);
   const limiter = rateLimit({
     windowMs: 60000, limit: config.AI_RATE_LIMIT_MAX,
+    keyGenerator: socketRateLimitKey,
     standardHeaders: 'draft-8', legacyHeaders: false, identifier: 'chat',
     handler: (_req, res) => {
       sendError(res, 429, 'AI_RATE_LIMITED', 'The assistant has reached its usage limit.');

@@ -64,6 +64,36 @@ describe('Backend security', () => {
     expect(response.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
   });
 
+  it('does not let untrusted forwarded headers evade the global rate limit', async () => {
+    const app = makeApp({ RATE_LIMIT_MAX: '2' });
+
+    await request(app).get('/health')
+      .set('X-Forwarded-For', '192.0.2.10').expect(200);
+    await request(app).get('/health')
+      .set('Forwarded', 'for=192.0.2.11').expect(200);
+    const response = await request(app).get('/health')
+      .set('X-Forwarded-For', '192.0.2.12')
+      .set('Forwarded', 'for=192.0.2.13');
+    expect(response.status).toBe(429);
+    expect(response.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+  });
+
+  it('does not let untrusted forwarded headers evade the chat rate limit', async () => {
+    const app = makeApp({ RATE_LIMIT_MAX: '100', AI_RATE_LIMIT_MAX: '1', AI_ENABLED: 'true' });
+
+    // A deliberately unsupported content type exercises the limiter without
+    // making a Gemini, Supabase or AI-service request.
+    await request(app).post('/api/v1/chat')
+      .set('X-Forwarded-For', '192.0.2.10')
+      .set('Content-Type', 'text/plain').send('test').expect(415);
+    const response = await request(app).post('/api/v1/chat')
+      .set('X-Forwarded-For', '192.0.2.11')
+      .set('Forwarded', 'for=192.0.2.12')
+      .set('Content-Type', 'text/plain').send('test');
+    expect(response.status).toBe(429);
+    expect(response.body.error.code).toBe('AI_RATE_LIMITED');
+  });
+
   it('rejects malformed JSON', async () => {
     const response = await request(makeApp())
       .post('/api/v1/unknown')

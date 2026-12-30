@@ -218,7 +218,20 @@ def question_text(question: str) -> str:
     )
 
 
+def general_technology_question(text: str) -> bool:
+    return bool(
+        re.fullmatch(
+            r"(?:what|which) technologies does "
+            r"(?:dhanush(?: sn)?|he) use"
+            r"(?: for software development)?",
+            text,
+        )
+    )
+
+
 def section_of(text: str) -> str | None:
+    if general_technology_question(text):
+        return "skills"
     if re.fullmatch(r"what is (?:his|dhanush s|your) name", text):
         return "profile"
     if (
@@ -361,6 +374,8 @@ def entity_matches(rows: list[Record], text: str) -> tuple[list[Record], set[str
 
 
 def _is_broad(section: str, text: str) -> bool:
+    if section == "skills" and general_technology_question(text):
+        return True
     return not (set(text.split()) - FILLER - FIELD_WORDS - EXTRA[section])
 
 
@@ -418,6 +433,26 @@ class Writer:
         )
 
 
+def balanced_skills(rows: list[Record]) -> list[Record]:
+    groups: dict[str, list[Record]] = {}
+
+    for row in rows:
+        groups.setdefault(row.value("Category"), []).append(row)
+
+    stage_order = {"used": 0, "learning": 1, "planned": 2}
+
+    for group in groups.values():
+        group.sort(key=lambda row: stage_order.get(row.value("Learning stage"), 3))
+
+    ordered = []
+    for index in range(max(map(len, groups.values()), default=0)):
+        for group in groups.values():
+            if index < len(group):
+                ordered.append(group[index])
+
+    return ordered
+
+
 def render(
     rows: list[Record], section: str, fields: tuple[str, ...] = ()
 ) -> ChatResponse | None:
@@ -426,7 +461,8 @@ def render(
     writer = Writer()
     lines = []
     limit = 12 if section == "skills" else 8
-    for row in rows[:limit]:
+    display_rows = balanced_skills(rows) if section == "skills" else rows
+    for row in display_rows[:limit]:
         if fields:
             pieces = [writer.field(row, label, f"{label}: ") for label in fields]
         elif section == "projects":
@@ -464,7 +500,10 @@ def render(
                     pieces.append(writer.field(row, label, f"{label}: "))
         pieces = [piece for piece in pieces if piece]
         if pieces:
-            lines.append(f"{row.title}\n" + "\n".join(pieces))
+            if section == "skills" and pieces[0] == row.title:
+                lines.append("\n".join(pieces))
+            else:
+                lines.append(f"{row.title}\n" + "\n".join(pieces))
     headings = {
         "projects": (
             "Certainly. The following projects are documented in the "
@@ -552,6 +591,14 @@ def direct(intent: Intent, catalog: Catalog) -> ChatResponse | None:
             return render(select_category(chosen, target, candidates), chosen, fields)
     if section and _is_broad(section, target):
         fields = intent.fields
+        if section == "skills" and general_technology_question(target):
+            rows = [
+                row
+                for row in rows
+                if row.value("Learning stage") == "used"
+                and normalize(row.value("Category")) != "photography video editing"
+            ]
+            fields = ()
         if section == "projects" and intent.followup and not fields:
             fields = ("Overview", "Features", "Architecture", "Description")
         return render(select_category(section, target, rows), section, fields)
