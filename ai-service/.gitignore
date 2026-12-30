@@ -1,0 +1,38 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Preserved virtual environment conflict backup
+.venv-conflict-*.tmp
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Code quality caches
+.ruff_cache/
+.mypy_cache/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+build/
+dist/
+
+# Local logs and temporary files
+*.log
+*.tmp
+
+# Local RAG approval, caches and quotas
+.phase6-work/
