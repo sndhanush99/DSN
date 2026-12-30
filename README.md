@@ -37,3 +37,7 @@ Currently under active development.
 Dhanush SN
 
 **Beyond the Code — Where technology meets creativity.**
+
+## Full-stack local integration
+
+See [Phase 7 integration guide](docs/PHASE7-INTEGRATION.md) for local startup, environment configuration, validation and handover gates.

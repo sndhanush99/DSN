@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../core/api/portfolio.fixtures';
 import {
   ComponentFixture,
   TestBed,
@@ -67,6 +68,7 @@ describe('About', () => {
       imports: [About],
 
       providers: [
+        providePortfolioFixtures(),
         provideRouter([]),
       ],
 

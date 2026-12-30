@@ -6,11 +6,15 @@
       <p class="toolkit-intro">Technologies I use, explore and plan to build with.</p>
     </header>
 
+    <app-load-state [status]="skillsResource.status()" label="skills"
+      (retry)="skillsResource.retry()"></app-load-state>
     <div class="toolkit-grid">
       @for (category of categories; track category.id) {
         <div #revealTarget class="toolkit-cell" [class.wide]="category.wide">
           <app-technology-card [category]="category"></app-technology-card>
         </div>
+      } @empty {
+        @if (skillsResource.status() === 'ready') { <p>No skills published yet.</p> }
       }
     </div>
   </div>

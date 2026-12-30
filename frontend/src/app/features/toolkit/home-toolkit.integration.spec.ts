@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../core/api/portfolio.fixtures';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
@@ -12,7 +13,7 @@ describe('Homepage toolkit integration', () => {
     })));
     await TestBed.configureTestingModule({
       imports: [Home],
-      providers: [provideRouter([])],
+      providers: [providePortfolioFixtures(), provideRouter([])],
     }).compileComponents();
   });
 

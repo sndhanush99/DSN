@@ -19,6 +19,8 @@
       ordinary.
     </h2>
 
+    <app-load-state [status]="projectsResource.status()" label="projects"
+      (retry)="projectsResource.retry()"></app-load-state>
     @for (group of groups; track group.id) {
 
       <section
@@ -61,10 +63,9 @@
 
           } @empty {
 
-            <p class="empty-row">
-              No published {{ group.title.toLowerCase() }}
-              projects yet.
-            </p>
+            @if (projectsResource.status() === 'ready') {
+              <p class="empty-row">No published {{ group.title.toLowerCase() }} projects yet.</p>
+            }
 
           }
 

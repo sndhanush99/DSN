@@ -1,7 +1,9 @@
 <section class="page-container detail-page" aria-labelledby="detail-title">
   <a class="back-link" [routerLink]="['/work', group()]">← Back to {{ groupTitle() }}</a>
   <p class="section-label">{{ groupTitle() }}</p>
-  <h1 #heading id="detail-title" tabindex="-1" class="font-display">{{ project()?.title ?? 'Project not found' }}</h1>
+  <h1 #heading id="detail-title" tabindex="-1" class="font-display">{{ project()?.title ?? (projectsResource.status() === 'ready' ? 'Project not found' : 'Project details') }}</h1>
+  <app-load-state [status]="projectsResource.status()" label="project details"
+    (retry)="projectsResource.retry()"></app-load-state>
   @if (project(); as item) {
     <p class="intro">{{ item.description }}</p>
     @if (item.status) { <p class="status">{{ item.status }}</p> }
@@ -70,7 +72,7 @@
         <app-image-lightbox [images]="item.gallery ?? []"></app-image-lightbox>
       </section>
     }
-  } @else {
+  } @else if (projectsResource.status() === 'ready') {
     <p class="intro">This project does not exist or has not been published.</p>
   }
 </section>

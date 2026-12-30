@@ -1,0 +1,5 @@
+.app-content { min-height: 100vh; }
+@media (prefers-reduced-motion: no-preference) {
+  .app-content.app-ready { animation: dsn-content-reveal .28s ease-out; }
+}
+@keyframes dsn-content-reveal { from { opacity: .25; } to { opacity: 1; } }

@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 
 import { Header } from '../header/header';
 import { Footer } from '../footer/footer';
+import { Chatbot } from '../../features/chatbot/chatbot';
 
 @Component({
   selector: 'app-main-layout',
@@ -11,7 +12,7 @@ import { Footer } from '../footer/footer';
   imports: [
     RouterOutlet,
     Header,
-    Footer
+    Footer, Chatbot
   ],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css'

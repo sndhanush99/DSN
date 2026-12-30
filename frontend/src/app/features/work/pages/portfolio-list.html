@@ -7,11 +7,15 @@
     <a routerLink="/work/photography" [attr.aria-current]="group().id === 'photography' ? 'page' : null">Photography</a>
     <a routerLink="/work/video" [attr.aria-current]="group().id === 'video' ? 'page' : null">Video</a>
   </div>
+  <app-load-state [status]="projectsResource.status()" label="projects"
+    (retry)="projectsResource.retry()"></app-load-state>
   <div class="project-grid">
     @for (project of projects(); track project.id) {
       <app-project-card [project]="project"></app-project-card>
     } @empty {
-      <p class="empty-state">No projects have been published in this collection yet.</p>
+      @if (projectsResource.status() === 'ready') {
+        <p class="empty-state">No projects have been published in this collection yet.</p>
+      }
     }
   </div>
 </section>

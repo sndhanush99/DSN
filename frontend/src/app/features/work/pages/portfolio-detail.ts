@@ -1,15 +1,16 @@
+import { PortfolioStore } from '../../../core/api/portfolio.store';
+import { LoadState } from '../../../core/api/load-state';
 import { AfterViewInit, Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ImageLightbox } from '../components/image-lightbox/image-lightbox';
-import { PORTFOLIO_GROUPS, PortfolioGroup, externalUrl } from '../models/project.model';
-import { projectFor } from '../data/portfolio.data';
+import { PORTFOLIO_GROUPS, PortfolioGroup, externalUrl, projectGroup } from '../models/project.model';
 
 @Component({
   selector: 'app-portfolio-detail',
   standalone: true,
-  imports: [RouterLink, ImageLightbox],
+  imports: [RouterLink, ImageLightbox, LoadState],
   templateUrl: './portfolio-detail.html',
   styleUrl: './portfolio-detail.css',
 })
@@ -20,7 +21,9 @@ export class PortfolioDetail implements AfterViewInit {
   private readonly data = toSignal(this.route.data, { initialValue: this.route.snapshot.data });
   readonly group = computed(() => this.data()['group'] as PortfolioGroup);
   readonly groupTitle = computed(() => PORTFOLIO_GROUPS.find(group => group.id === this.group())?.title ?? 'Work');
-  readonly project = computed(() => projectFor(this.group(), this.params().get('id')));
+  readonly projectsResource = inject(PortfolioStore).projects.ensure();
+  readonly project = computed(() => this.projectsResource.data()?.find(project =>
+    project.id === this.params().get('id') && projectGroup(project.category) === this.group()));
   readonly liveUrl = computed(() => externalUrl(this.project()?.liveDemoUrl));
   readonly repositoryUrl = computed(() => externalUrl(this.project()?.githubUrl));
   readonly driveUrl = computed(() => externalUrl(this.project()?.driveUrl));

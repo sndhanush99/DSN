@@ -1,0 +1,103 @@
+<button #launcher class="chat-launcher" type="button" aria-label="Open DOT, portfolio assistant"
+  aria-haspopup="dialog" aria-controls="dsn-chat-panel" [attr.aria-expanded]="isOpen()" (click)="open()"
+  (pointerenter)="launcherHovered.set(true)" (pointerleave)="launcherHovered.set(false)">
+  <app-dot-companion class="dot-launcher-figure" [active]="!isOpen()" [paused]="motionPaused()"
+    [mood]="launcherHovered() ? 'wave' : dotMood()"></app-dot-companion>
+  <span class="chat-launcher-label"><span class="chat-mark" aria-hidden="true">✦</span> Ask DOT</span>
+</button>
+
+<dialog #panel id="dsn-chat-panel" class="chat-panel" [class.chat-empty]="!turns().length" aria-labelledby="dsn-chat-title"
+  (cancel)="onCancel($event)" (close)="restoreFocus()">
+  <div class="dot-perch" aria-hidden="true">
+    <app-dot-companion [active]="isOpen()" [paused]="motionPaused()" [mood]="dotMood()"></app-dot-companion>
+  </div>
+  <div class="chat-surface">
+    <header class="chat-header">
+      <div class="chat-title">
+        <h2 id="dsn-chat-title">DOT</h2>
+        <span class="chat-status-dot" aria-hidden="true"></span>
+        <p>Your portfolio companion</p>
+      </div>
+      <button type="button" class="icon-button clear-button" aria-label="Clear conversation"
+        [disabled]="!turns().length && !draft()" (click)="clear()">Clear</button>
+      <button class="icon-button" type="button" aria-label="Close assistant" (click)="close()">×</button>
+    </header>
+    <div #transcript class="chat-transcript" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation">
+      @if (!turns().length) {
+        <div class="welcome">
+          <h3>Hello. I’m DOT.</h3>
+          <p>How may I assist you today?</p>
+        </div>
+        <div class="suggestions" aria-label="Suggested questions">
+          @for (suggestion of suggestions; track suggestion.question) {
+            <button type="button" [disabled]="pending() || cooldown()" (click)="send(suggestion.question)">{{ suggestion.label }} <span aria-hidden="true">↗</span></button>
+          }
+        </div>
+      }
+      @for (turn of turns(); track turn.id) {
+        <article class="chat-turn">
+          <div class="message user-message"><span class="message-label">You</span><p>{{ turn.request.question }}</p></div>
+          @if (turn.reply; as reply) {
+            <div class="message assistant-message">
+              <span class="message-label">DOT</span>
+              <p>{{ displayAnswer(reply) }}</p>
+              @if (reply.sources.length) {
+                <details class="citations">
+                  <summary>Portfolio sources ({{ reply.sources.length }})</summary>
+                  <ol>
+                    @for (source of reply.sources; track source.citation) {
+                      <li>
+                        <a [href]="citationHref(source)" (click)="followCitation($event, source)">[{{ source.citation }}] {{ source.title }}</a>
+                        <p>{{ source.excerpt }}</p>
+                      </li>
+                    }
+                  </ol>
+                </details>
+              }
+              @if (reply.action?.type === 'contact_section' || reply.status === 'unavailable' || reply.status === 'rate_limited') {
+                <a class="contact-action" [href]="contactHref()" (click)="followContact($event)">Contact Dhanush ↗</a>
+              }
+            </div>
+          } @else if (turn.error; as error) {
+            <div class="message assistant-message error-message">
+              <span class="message-label">Assistant unavailable</span>
+              <p>{{ error }}</p>
+              @if ($last) {
+                <button type="button" class="retry-button" [disabled]="pending() || cooldown()"
+                  (click)="retry(turn.id)">Retry question</button>
+              }
+              <a class="contact-action" [href]="contactHref()" (click)="followContact($event)">Contact Dhanush ↗</a>
+            </div>
+          } @else if ($last && pending()) {
+            <div class="message assistant-message thinking" role="status"><span class="thinking-dot" aria-hidden="true"></span> Finding relevant portfolio information…</div>
+          }
+        </article>
+      }
+    </div>
+    <footer class="chat-footer">
+      @if (cooldown()) {
+        <p class="quota" role="status">Usage limit reached. Retry becomes available after approximately {{ retrySeconds() }} seconds.</p>
+      }
+      <form class="chat-form" (submit)="submit($event)">
+        <label class="sr-label" for="dsn-chat-question">Ask a portfolio question</label>
+        <span class="composer-orb" aria-hidden="true"></span>
+        <textarea #question id="dsn-chat-question" [rows]="composerRows()" maxlength="500" [value]="draft()"
+          placeholder="Ask DOT anything..." enterkeyhint="send" aria-describedby="dot-keyboard-hint"
+          (input)="updateDraft($event)" (keydown)="onQuestionKey($event)"
+          (compositionstart)="onCompositionStart()" (compositionend)="onCompositionEnd($event)"></textarea>
+        <button class="send-button" type="submit" [disabled]="!canSend()" aria-label="Send question">↑</button>
+      </form>
+      <div class="chat-meta"><span>Grounded in public portfolio information</span><span>{{ draft().length }}/500</span></div>
+      <p id="dot-keyboard-hint" class="sr-label">Enter sends. Shift plus Enter inserts a new line.</p>
+      <p class="sr-label" role="status" aria-live="polite">{{ localNotice() }}</p>
+      <div class="chat-footer-controls">
+        <details #privacy class="chat-privacy">
+          <summary>Privacy</summary>
+          <p>Ask about public portfolio information only. Avoid sharing personal or confidential details.</p>
+        </details>
+        <button type="button" class="motion-toggle"
+          (click)="toggleMotion()">{{ motionPaused() ? 'Resume DOT motion' : 'Pause DOT motion' }}</button>
+      </div>
+    </footer>
+  </div>
+</dialog>

@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../core/api/portfolio.fixtures';
 import {
   ComponentFixture,
   TestBed,
@@ -32,6 +33,7 @@ describe('Work', () => {
     await TestBed.configureTestingModule({
       imports: [Work],
       providers: [
+        providePortfolioFixtures(),
         provideRouter([]),
         {
           provide: NavigationService,

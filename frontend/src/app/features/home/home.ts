@@ -1,3 +1,5 @@
+import { PortfolioStore } from '../../core/api/portfolio.store';
+import { LoadState } from '../../core/api/load-state';
 import { DOCUMENT } from '@angular/common';
 
 import {
@@ -42,7 +44,7 @@ import { Contact } from '../contact/contact';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [About, Work, Toolkit, Experience, Contact],
+  imports: [About, Work, Toolkit, Experience, Contact, LoadState],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -55,6 +57,14 @@ export class Home implements AfterViewInit, OnDestroy {
   @ViewChild('homeSection')
   private homeSection!: ElementRef<HTMLElement>;
 
+  readonly profileResource = inject(PortfolioStore).profile.ensure();
+  readonly profile = this.profileResource.data;
+  // Preserve branded composition and LCP assets before the API responds.
+  get headlineParts(): readonly [string, string] {
+    const headline = this.profile()?.headline ?? 'Beyond The Code.';
+    const [first = headline, ...rest] = headline.split(' ');
+    return [first, rest.join(' ')];
+  }
   readonly portraitUnavailable = signal(false);
 
   readonly actions = [

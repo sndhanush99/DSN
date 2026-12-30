@@ -1,3 +1,7 @@
+import { PortfolioStore } from '../../core/api/portfolio.store';
+import { LoadState } from '../../core/api/load-state';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import {
   AfterViewInit, Component, ElementRef, OnDestroy,
@@ -6,13 +10,12 @@ import {
 import type { gsap } from 'gsap';
 import { MOTION_DURATION, MOTION_DISTANCE, MOTION_EASE, MOTION_STAGGER } from '../../animations/motion.config';
 import { prefersReducedMotion } from '../../animations/motion.utils';
-import { TECHNOLOGY_CATEGORIES } from './data/technologies.data';
 import { TechnologyCard } from './components/technology-card/technology-card';
 
 @Component({
   selector: 'app-toolkit',
   standalone: true,
-  imports: [TechnologyCard],
+  imports: [TechnologyCard, LoadState],
   templateUrl: './toolkit.html',
   styleUrl: './toolkit.css',
 })
@@ -21,7 +24,9 @@ export class Toolkit implements AfterViewInit, OnDestroy {
   @ViewChildren('revealTarget', { read: ElementRef })
   private targets!: QueryList<ElementRef<HTMLElement>>;
 
-  readonly categories = TECHNOLOGY_CATEGORIES;
+  readonly skillsResource = inject(PortfolioStore).skills.ensure();
+  private readonly destroyRef = inject(DestroyRef);
+  get categories() { return this.skillsResource.data() ?? []; }
   private readonly document = inject(DOCUMENT);
   private observer?: IntersectionObserver;
   private context?: gsap.Context;
@@ -37,6 +42,8 @@ export class Toolkit implements AfterViewInit, OnDestroy {
       this.preference.addEventListener?.('change', this.onPreferenceChange);
     }
     this.refreshMotion();
+    this.targets.changes.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.refreshMotion());
   }
 
   private readonly onPreferenceChange = (): void => {

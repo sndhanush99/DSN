@@ -1,3 +1,6 @@
+import { PortfolioStore } from '../../core/api/portfolio.store';
+import { LoadState } from '../../core/api/load-state';
+import type { TimelineGroup } from './models/experience.model';
 import {
   AfterViewInit,
   Component,
@@ -27,9 +30,7 @@ import {
   safeResumePath,
 } from '../../core/content/public-profile';
 
-import {
-  EXPERIENCE_GROUPS,
-} from './data/experience.data';
+
 
 import {
   Timeline,
@@ -38,7 +39,7 @@ import {
 @Component({
   selector: 'app-experience',
   standalone: true,
-  imports: [Timeline, RouterLink],
+  imports: [Timeline, RouterLink, LoadState],
   templateUrl: './experience.html',
   styleUrl: './experience.css',
 })
@@ -47,9 +48,14 @@ export class Experience implements AfterViewInit, OnDestroy {
   @ViewChild('experienceSection')
   private section!: ElementRef<HTMLElement>;
 
-  readonly groups = EXPERIENCE_GROUPS.filter(
-    group => group.id === 'professional',
-  );
+  readonly experienceResource = inject(PortfolioStore).experience.ensure();
+  get groups(): readonly TimelineGroup[] {
+    return [{
+      id: 'professional', heading: 'Professional Experience',
+      emptyMessage: 'Professional experience will be published here.',
+      entries: this.experienceResource.data() ?? [],
+    }];
+  }
 
   readonly resume = safeResumePath(
     PUBLIC_PROFILE.resumePath,

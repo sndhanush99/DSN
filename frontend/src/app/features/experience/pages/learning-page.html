@@ -2,6 +2,8 @@
   <div class="page-container">
     <a class="back-link" routerLink="/" fragment="experience">← Back to Experience</a>
     <h1 id="learning-title" #pageTitle tabindex="-1">{{ group.heading }}</h1>
-    <app-timeline [group]="group" [pageMode]="true"></app-timeline>
+    <app-load-state [status]="entriesResource.status()" label="learning records"
+      (retry)="entriesResource.retry()"></app-load-state>
+    @if (entriesResource.status() === 'ready') { <app-timeline [group]="group" [pageMode]="true"></app-timeline> }
   </div>
 </section>

@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../core/api/portfolio.fixtures';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { Toolkit } from './toolkit';
@@ -13,7 +14,7 @@ describe('Toolkit', () => {
       addEventListener: vi.fn(), removeEventListener: vi.fn(),
       addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
     })));
-    await TestBed.configureTestingModule({ imports: [Toolkit] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Toolkit], providers: [providePortfolioFixtures()] }).compileComponents();
     fixture = TestBed.createComponent(Toolkit);
     fixture.detectChanges();
     await fixture.whenStable();

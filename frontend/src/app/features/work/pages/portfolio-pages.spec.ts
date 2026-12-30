@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../../core/api/portfolio.fixtures';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -8,7 +9,7 @@ import { PortfolioDetail } from './portfolio-detail';
 describe('Portfolio routes', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'work', children: PORTFOLIO_ROUTES }])],
+      providers: [providePortfolioFixtures(), provideRouter([{ path: 'work', children: PORTFOLIO_ROUTES }])],
     });
   });
 
