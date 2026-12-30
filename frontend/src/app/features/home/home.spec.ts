@@ -158,11 +158,11 @@ describe('Home', () => {
 
     expect(
       image?.getAttribute('width'),
-    ).toBe('1920');
+    ).toBe('1668');
 
     expect(
       image?.getAttribute('height'),
-    ).toBe('1080');
+    ).toBe('943');
 
   });
 

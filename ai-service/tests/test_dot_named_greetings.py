@@ -47,7 +47,8 @@ class TestNamedGreetings(TestCase):
                         ChatRequest(question=question), settings, budget
                     )
                     expected = (
-                        THANKS if question.lower().startswith(("thank", "thanks"))
+                        THANKS
+                        if question.lower().startswith(("thank", "thanks"))
                         else HELLO
                     )
                     self.assertEqual(response.status, "answered")
