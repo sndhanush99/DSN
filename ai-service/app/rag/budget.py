@@ -25,6 +25,10 @@ class Budget:
         self.path = path
         self.clock = clock
 
+    def reserve_chat(self, peer: str, size: int) -> None:
+        self.reserve(peer, size)
+        self.reserve("chat", size)
+
     def reserve(self, bucket: str, size: int = 0) -> None:
         kind = "peer" if bucket.startswith("peer:") else bucket
         rpm, rpd, bytes_per_minute = LIMITS[kind]

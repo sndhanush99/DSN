@@ -1,0 +1,115 @@
+name: DSN CI
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main, 'feature/**']
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm test -- --watch=false
+      - run: npm run build -- --configuration production
+      - run: npm audit --audit-level=high
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+  ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Install locked Linux runtime and test dependencies
+        run: |
+          test -f ai-service/requirements-linux.lock
+          python -m pip install --only-binary=:all: -r ai-service/requirements-linux.lock
+          python -m pip install -c ai-service/requirements.lock pytest==9.2.0 pytest-cov==7.1.0 pip-audit==2.10.1
+          python -m pip check
+          python -m pip_audit -r ai-service/requirements-linux.lock --strict
+      - name: Test AI (no live Gemini calls or database secrets)
+        working-directory: ai-service
+        run: python -m pytest -q
+  quota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-disposable-db
+          POSTGRES_DB: dsn_quota_ci
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: ci-only-disposable-db
+      PGDATABASE: dsn_quota_ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test schema and quota enforcement only against disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA dsn_private; CREATE ROLE anon; CREATE ROLE authenticated;'
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261230120000_deployment_quota.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/verify-quota.sql
+      - name: Verify concurrency across independent database sessions
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -v ON_ERROR_STOP=1 -c "INSERT INTO dsn_private.deployment_quota_keys(scope,digest) VALUES ('ai', encode(sha256(convert_to(repeat('b',64),'UTF8')),'hex'))"
+          work="$(mktemp -d)"
+          pids=()
+          for i in {1..8}; do
+            psql -v ON_ERROR_STOP=1 -Atc "SET ROLE anon; SELECT public.dsn_reserve_quota(repeat('b',64),'generation','global',1)->>'allowed';" > "$work/$i" &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          test "$(grep -hx 'true' "$work"/* | wc -l | tr -d ' ')" = "2"
+          test "$(grep -hx 'false' "$work"/* | wc -l | tr -d ' ')" = "6"
+          echo "Atomic concurrent provider reservations: PASS"
