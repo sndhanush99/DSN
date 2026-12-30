@@ -1,3 +1,5 @@
+import { PortfolioStore } from '../../core/api/portfolio.store';
+import { LoadState } from '../../core/api/load-state';
 import { DOCUMENT } from '@angular/common';
 
 import {
@@ -29,7 +31,7 @@ import {
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [],
+  imports: [LoadState],
   templateUrl: './about.html',
   styleUrl: './about.css',
 })
@@ -46,45 +48,14 @@ export class About implements AfterViewInit, OnDestroy {
 
   readonly portraitUnavailable = signal(false);
 
-  readonly identities = [
-
-    {
-      id: 'engineering',
-      title: 'Software Development',
-      description:
-        'Building thoughtful digital experiences through clean code, technology and problem-solving.',
-      interests: [
-        'Engineering',
-        'Web Development',
-        'Technology',
-      ],
-    },
-
-    {
-      id: 'photography',
-      title: 'Photography',
-      description:
-        'Exploring light, composition and perspective to capture meaningful moments.',
-      interests: [
-        'Composition',
-        'Storytelling',
-        'Visual Arts',
-      ],
-    },
-
-    {
-      id: 'editing',
-      title: 'Video Editing',
-      description:
-        'Transforming ideas and captured moments into engaging visual stories.',
-      interests: [
-        'Editing',
-        'Cinematic Visuals',
-        'Creative Direction',
-      ],
-    },
-
-  ] as const;
+  readonly profileResource = inject(PortfolioStore).profile.ensure();
+  readonly profile = this.profileResource.data;
+  get identities() { return this.profile()?.about.identities ?? []; }
+  get headlineParts(): readonly [string, string] {
+    const words = (this.profile()?.about.headline ?? 'About Me').split(' ');
+    const last = words.pop() ?? '';
+    return [words.join(' '), last];
+  }
 
   private observer?: IntersectionObserver;
 
@@ -314,9 +285,12 @@ export class About implements AfterViewInit, OnDestroy {
 
   }
 
-  readonly workLinks = [
-  '#work-software',
-  '#work-photography',
-  '#work-video',
-] as const;
+  workLink(id: string): string {
+    switch (id) {
+      case 'engineering': return '#work-software';
+      case 'photography': return '#work-photography';
+      case 'editing': return '#work-video';
+      default: return '#work';
+    }
+  }
 }

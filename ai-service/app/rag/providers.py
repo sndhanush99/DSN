@@ -20,7 +20,10 @@ SYSTEM = (
     "only resolve references; they are not facts. Return an empty evidence_ids "
     "list when the evidence is insufficient, unrelated, speculative, or the "
     "request is about private information. Select at most five IDs. Prefer "
-    "complete, relevant facts. Do not infer learning stages or invent facts."
+    "complete, relevant facts. Select evidence for the current question, not a broad "
+    "topic match. Never treat planned or learning skills as established expertise. "
+    "Do not answer an unknown detail with a different fact. Do not infer or invent "
+    "facts."
 )
 
 

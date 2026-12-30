@@ -63,6 +63,23 @@ class Settings(BaseSettings):
     supabase_url: HttpUrl
     supabase_publishable_key: SecretStr
 
+    # Express-to-FastAPI authentication. Blank is allowed only for local development.
+    ai_proxy_token: SecretStr | None = None
+
+    @field_validator("ai_proxy_token", mode="before")
+    @classmethod
+    def validate_proxy_token(cls, value):
+        if value is None or value == "":
+            return None
+        token = value.get_secret_value() if isinstance(value, SecretStr) else value
+        if not isinstance(token, str) or not (
+            32 <= len(token) <= 128
+            and token.isascii()
+            and all(c.isalnum() or c in "_-" for c in token)
+        ):
+            raise ValueError("Invalid AI proxy token.")
+        return SecretStr(token)
+
     # Retrieval
     rag_top_k: int = Field(default=5, ge=1, le=20)
 

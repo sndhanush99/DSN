@@ -1,4 +1,6 @@
+import hmac
 import logging
+import re
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI, Request
@@ -75,9 +77,26 @@ def install_chat(app: FastAPI, settings) -> None:
         responses={429: {"model": ChatResponse}, 503: {"model": ChatResponse}},
     )
     def assistant(body: ChatRequest, request: Request):
+        # Only the authenticated Express proxy can provide a trusted peer digest.
+        configured = getattr(settings, "ai_proxy_token", None)
+        if (
+            configured is None
+            and getattr(settings, "app_env", "development") == "production"
+        ):
+            return JSONResponse(
+                status_code=503, content={"detail": "Service unavailable"}
+            )
+        host = request.client.host if request.client else "unknown"
+        if configured is not None:
+            expected = "Bearer " + configured.get_secret_value()
+            supplied = request.headers.get("authorization", "")
+            if not hmac.compare_digest(supplied.encode(), expected.encode()):
+                return JSONResponse(status_code=401, content={"detail": "Unauthorized"})
+            claimed_peer = request.headers.get("x-dsn-peer", "")
+            if re.fullmatch(r"[0-9a-f]{64}", claimed_peer):
+                host = claimed_peer
         try:
             size = len((" ".join([body.question, *body.previous_questions])).encode())
-            host = request.client.host if request.client else "unknown"
             budget.reserve(peer_bucket(host), size)
             budget.reserve("chat", size)
             return chat(body, settings, budget)

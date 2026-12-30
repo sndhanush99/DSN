@@ -234,7 +234,7 @@ class GroundingTests(unittest.TestCase):
         )
         self.assertEqual(response.status, "answered")
         self.assertEqual(response.sources[1].excerpt, "Learning stage: used")
-        self.assertIn("[1]", response.answer)
+        self.assertNotIn("[1]", response.answer)
         self.assertIsNone(response.action)
 
     def test_no_evidence(self):
@@ -256,25 +256,29 @@ class GroundingTests(unittest.TestCase):
             self.assertEqual(result.sources, [])
 
     def test_pipeline(self):
+        from app.rag.catalog import reconcile
+        from app.rag.schema import Chunk
+
         settings = fake_settings()
         budget = Mock()
+        chunk = Chunk(**match().model_dump(exclude={"similarity"}), ordinal=0)
+        catalog = reconcile([chunk], [chunk])
         with (
             patch.object(service, "GeminiEmbeddings") as embedding,
             patch.object(service, "PortfolioDB") as database,
             patch.object(service, "GeminiSelector") as selector,
+            patch.object(service, "load_catalog", return_value=catalog),
         ):
-            embedding.return_value.embed.return_value = VECTOR
-            database.return_value.matches.return_value = [match()]
-            selector.return_value.choose.return_value = Selection(evidence_ids=[1])
             result = service.chat(
                 ChatRequest(question="What stage?", previous_questions=["Python?"]),
                 settings,
                 budget,
             )
             self.assertEqual(result.status, "answered")
-            embedding.return_value.close.assert_called_once()
+            self.assertIn("Learning stage: used", result.answer)
+            embedding.assert_not_called()
+            selector.assert_not_called()
             database.return_value.close.assert_called_once()
-            self.assertIn("Python?", embedding.return_value.embed.call_args.args[0])
 
     def test_blocked_contact_without_providers(self):
         with patch.object(service, "GeminiEmbeddings") as embedding:

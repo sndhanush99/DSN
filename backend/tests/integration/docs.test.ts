@@ -9,12 +9,12 @@ function makeApp(overrides: Record<string, unknown> = {}) {
 }
 
 describe('Swagger and OpenAPI', () => {
-  it('generates a document for all nine functional API endpoints', () => {
+  it('generates a document for all ten functional API endpoints', () => {
     const doc = createOpenApiDocument();
     expect(doc.openapi).toBe('3.1.0');
     expect(Object.keys(doc.paths ?? {}).sort()).toEqual([
       '/health', '/api/v1/profile', '/api/v1/projects', '/api/v1/projects/{slug}',
-      '/api/v1/skills', '/api/v1/experience', '/api/v1/education', '/api/v1/certifications', '/api/v1/contact'
+      '/api/v1/skills', '/api/v1/experience', '/api/v1/education', '/api/v1/certifications', '/api/v1/contact', '/api/v1/chat'
     ].sort());
     expect(doc.servers).toEqual([{ url: '/' }]);
   });

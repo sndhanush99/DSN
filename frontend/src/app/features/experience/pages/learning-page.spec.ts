@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../../core/api/portfolio.fixtures';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -8,7 +9,7 @@ import { EDUCATION, CERTIFICATIONS } from '../data/experience.data';
 describe('Learning pages', () => {
   beforeEach(() => {
     const pages = routes[0].children!.filter(route => route.path === 'education' || route.path === 'certifications');
-    TestBed.configureTestingModule({ providers: [provideRouter(pages)] });
+    TestBed.configureTestingModule({ providers: [providePortfolioFixtures(), provideRouter(pages)] });
   });
 
   it('loads the education route and shows each education entry', async () => {

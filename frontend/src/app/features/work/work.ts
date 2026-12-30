@@ -1,3 +1,7 @@
+import { PortfolioStore } from '../../core/api/portfolio.store';
+import { LoadState } from '../../core/api/load-state';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
 import {
@@ -31,12 +35,8 @@ import {
 } from '../../animations/motion.utils';
 
 import {
-  PORTFOLIO_GROUPS,
+  PORTFOLIO_GROUPS, projectGroup,
 } from './models/project.model';
-
-import {
-  featuredFor,
-} from './data/portfolio.data';
 
 import {
   ProjectCard,
@@ -47,7 +47,7 @@ import {
   standalone: true,
   imports: [
     RouterLink,
-    ProjectCard,
+    ProjectCard, LoadState,
   ],
   templateUrl: './work.html',
   styleUrl: './work.css',
@@ -68,10 +68,17 @@ export class Work implements AfterViewInit, OnDestroy {
   })
   private revealTargets!: QueryList<ElementRef<HTMLElement>>;
 
-  readonly groups = PORTFOLIO_GROUPS.map(group => ({
-    ...group,
-    projects: featuredFor(group.id),
-  }));
+  readonly projectsResource = inject(PortfolioStore).projects.ensure();
+  private readonly destroyRef = inject(DestroyRef);
+  get groups() {
+    const projects = this.projectsResource.data() ?? [];
+    return PORTFOLIO_GROUPS.map(group => {
+      const items = projects.filter(project => projectGroup(project.category) === group.id);
+      return { ...group, projects: [
+        ...items.filter(item => item.featured), ...items.filter(item => !item.featured),
+      ].slice(0, 3) };
+    });
+  }
 
   private unregisterSection?: () => void;
 
@@ -98,6 +105,8 @@ export class Work implements AfterViewInit, OnDestroy {
 
     this.initializeMotionPreference();
     this.refreshScrollReveal();
+    this.revealTargets.changes.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.refreshScrollReveal());
 
   }
 

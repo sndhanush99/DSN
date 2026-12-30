@@ -23,8 +23,8 @@
         id="about-heading"
         class="about-title font-display"
       >
-        Where logic meets
-        <span>creativity.</span>
+        {{ headlineParts[0] }}
+        <span>{{ headlineParts[1] }}</span>
       </h2>
 
     </header>
@@ -41,8 +41,8 @@
 
         <img
           class="about-portrait"
-          src="/assets/images/about/about-portrait.webp"
-          alt="Portrait of Dhanush SN"
+          [src]="profile()?.images?.aboutPortrait ?? '/assets/images/about/about-portrait.webp'"
+          [alt]="'Portrait of ' + (profile()?.name ?? 'the portfolio owner')"
           width="900"
           height="1200"
           loading="lazy"
@@ -64,27 +64,17 @@
         data-about-reveal
       >
 
-        <p class="about-introduction">
-          I'm Dhanush, a software developer with a passion
-          for technology, photography and visual storytelling.
-        </p>
-
-        <p class="about-description">
-          I enjoy exploring the intersection of engineering
-          and creativity, combining technical problem-solving
-          with a visual perspective.
-        </p>
-
-        <p class="about-description">
-          Beyond writing code, photography and video editing
-          allow me to explore different perspectives,
-          communicate ideas and tell stories through visuals.
-        </p>
+        <app-load-state [status]="profileResource.status()" label="biography"
+          (retry)="profileResource.retry()"></app-load-state>
+        <p class="about-introduction">{{ profile()?.about?.introduction }}</p>
+        @for (description of profile()?.about?.descriptions ?? []; track $index) {
+          <p class="about-description">{{ description }}</p>
+        }
 
         <div class="about-philosophy">
 
           <p class="about-philosophy-text">
-            I build. I capture. I create.
+            {{ profile()?.tagline }}
           </p>
 
         </div>
@@ -109,7 +99,7 @@
         @for (identity of identities; track identity.id) {
 
           <a
-  [attr.href]="workLinks[$index]"
+  [attr.href]="workLink(identity.id)"
   class="about-card-link"
 >
 

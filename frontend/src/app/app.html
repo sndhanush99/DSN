@@ -1,2 +1,15 @@
-
-<router-outlet></router-outlet>
+<div class="app-content" [class.app-ready]="!starting()" [attr.inert]="starting() ? '' : null">
+  <router-outlet></router-outlet>
+</div>
+@if (starting()) {
+  <div class="dsn-startup">
+    <div class="dsn-startup-brand" aria-hidden="true">
+      <span class="dsn-startup-logo">DSN.</span>
+      <span class="dsn-startup-tagline">Beyond the Code</span>
+    </div>
+    <div class="dsn-startup-line" aria-hidden="true"></div>
+    <p id="dsn-startup-status" class="dsn-startup-status" role="status">Loading portfolio…</p>
+  </div>
+} @else {
+  <app-cursor-glow></app-cursor-glow>
+}

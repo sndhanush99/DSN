@@ -47,6 +47,22 @@ const publishableKey = z.preprocess(
   z.string().trim().regex(/^sb_publishable_[A-Za-z0-9_-]+$/).optional()
 );
 
+const aiServiceOrigin = z.string().refine((value) => {
+  try {
+    const url = new URL(value);
+    return url.origin === value && !url.username && !url.password &&
+      (url.protocol === 'https:' ||
+        (url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)));
+  } catch {
+    return false;
+  }
+}, 'Expected an HTTPS origin or local HTTP origin');
+
+const aiProxyToken = z.preprocess(
+  blankToUndefined,
+  z.string().regex(/^[A-Za-z0-9_-]{32,128}$/).optional()
+);
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
@@ -79,6 +95,12 @@ const envSchema = z.object({
   SUPABASE_URL: supabaseUrl,
   SUPABASE_PUBLISHABLE_KEY: publishableKey,
 
+  AI_ENABLED: boolSchema.default(false),
+  AI_SERVICE_URL: aiServiceOrigin.default('http://127.0.0.1:8000'),
+  AI_PROXY_TOKEN: aiProxyToken,
+  AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(90000),
+  AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(4).default(4),
+
   CONTACT_ENABLED: boolSchema.default(false),
   CONTACT_PROVIDER: z.literal('resend').default('resend'),
   CONTACT_FROM_EMAIL: optionalEmail,
@@ -93,6 +115,16 @@ const envSchema = z.object({
       if (!config[field]) {
         context.addIssue({ code: 'custom', path: [field], message: 'Required in Supabase mode' });
       }
+    }
+  }
+
+  if (config.AI_ENABLED) {
+    const local = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(?::[0-9]+)?$/.test(config.AI_SERVICE_URL);
+    if ((!local || config.NODE_ENV === 'production') && !config.AI_PROXY_TOKEN) {
+      context.addIssue({ code: 'custom', path: ['AI_PROXY_TOKEN'], message: 'Required for remote or production AI' });
+    }
+    if (config.NODE_ENV === 'production' && !config.AI_SERVICE_URL.startsWith('https://')) {
+      context.addIssue({ code: 'custom', path: ['AI_SERVICE_URL'], message: 'Production AI requires HTTPS' });
     }
   }
 

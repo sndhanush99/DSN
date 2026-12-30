@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../core/api/portfolio.fixtures';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
@@ -10,7 +11,7 @@ describe('Final homepage integration', () => {
       matches: true, media, onchange: null, addEventListener: vi.fn(),
       removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
     })));
-    await TestBed.configureTestingModule({imports:[Home],providers:[provideRouter([])]}).compileComponents();
+    await TestBed.configureTestingModule({imports:[Home],providers:[providePortfolioFixtures(), provideRouter([])]}).compileComponents();
   });
   afterEach(() => vi.unstubAllGlobals());
   it('retains earlier sections and enables Contact', async () => {

@@ -1,3 +1,4 @@
+import { providePortfolioFixtures } from '../../core/api/portfolio.fixtures';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { provideRouter } from '@angular/router';
@@ -11,7 +12,7 @@ describe('Experience', () => {
       matches: true, media, onchange: null, addEventListener: vi.fn(),
       removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(), dispatchEvent: vi.fn(),
     })));
-    await TestBed.configureTestingModule({ imports: [Experience], providers: [provideRouter([])] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Experience], providers: [providePortfolioFixtures(), provideRouter([])] }).compileComponents();
   });
   afterEach(() => vi.unstubAllGlobals());
 

@@ -7,6 +7,7 @@ import {
   profileSchema, projectsSchema, projectSchema, projectParamsSchema,
   skillsSchema, experienceSchema, educationSchema, certificationsSchema
 } from '../modules/portfolio/portfolio.schema.js';
+import { chatRequestSchema, chatResponseSchema } from '../modules/chat/chat.schema.js';
 import { contactRequestSchema, contactAcceptedSchema } from '../modules/contact/contact.schema.js';
 
 export function createOpenApiDocument() {
@@ -75,6 +76,19 @@ export function createOpenApiDocument() {
     }
   });
 
+  registry.registerPath({
+    method: 'post', path: '/api/v1/chat', tags: ['Assistant'],
+    summary: 'Ask the portfolio assistant',
+    description: 'Validated, bounded, grounded chat. No query parameters are supported.',
+    request: { body: { required: true, content: { 'application/json': { schema: chatRequestSchema } } } },
+    responses: {
+      200: success(chatResponseSchema), ...commonErrors,
+      413: error('Request body too large'), 415: error('Unsupported media type'),
+      502: error('Invalid assistant response'), 503: error('Assistant unavailable'),
+      504: error('Assistant timeout')
+    }
+  });
+
   return new OpenApiGeneratorV31(registry.definitions).generateDocument({
     openapi: '3.1.0',
     info: {
@@ -86,7 +100,8 @@ export function createOpenApiDocument() {
     tags: [
       { name: 'Health', description: 'Application availability' },
       { name: 'Portfolio', description: 'Read-only public portfolio content' },
-      { name: 'Contact', description: 'Contact delivery; disabled until configured' }
+      { name: 'Contact', description: 'Contact delivery; disabled until configured' },
+      { name: 'Assistant', description: 'Grounded public portfolio assistance' }
     ]
   });
 }

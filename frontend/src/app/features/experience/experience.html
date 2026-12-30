@@ -9,9 +9,15 @@
     <p class="section-label">Experience</p>
     <h2 id="experience-title" class="font-display">The journey so far.</h2>
     <div class="experience-grid">
-      @for (group of groups; track group.id) {
-        <app-timeline [group]="group"></app-timeline>
-      }
+      <div>
+        <app-load-state [status]="experienceResource.status()" label="experience"
+          (retry)="experienceResource.retry()"></app-load-state>
+        @if (experienceResource.status() === 'ready') {
+          @for (group of groups; track group.id) {
+            <app-timeline [group]="group"></app-timeline>
+          }
+        }
+      </div>
       <div class="experience-links">
         <a class="experience-link" routerLink="/education">
           <span>View Education</span><span aria-hidden="true">↗</span>

@@ -14,8 +14,14 @@ SUSPECT = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 CONTACT = re.compile(
-    r"\b(contact|email|e-mail|reach out|not helpful|did not answer|"
-    r"didn't answer|did not help|didn't help|talk to (?:you|dhanush))\b",
+    r"^\s*(?:email|e-mail|contact|contact details|email address|contact info)"
+    r"[?!.\s]*$|"
+    r"\b(?:how|where) (?:can|could|do|should) (?:i|we) "
+    r"(?:contact|email|e-mail|reach|reach out to|talk to) (?:you|him|dhanush)\b|"
+    r"\b(?:what is|what's|give me|share) (?:his|your|dhanush's) "
+    r"(?:email(?: address)?|e-mail|contact details|contact info)[?!.\s]*$|"
+    r"^\s*(?:please\s+)?(?:contact|email|e-mail|reach out to|talk to) "
+    r"(?:dhanush|him|you)\b",
     re.IGNORECASE,
 )
 

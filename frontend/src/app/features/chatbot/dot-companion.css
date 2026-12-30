@@ -1,0 +1,10 @@
+:host { display: block; width: 100%; pointer-events: none; position: relative; isolation: isolate; }
+:host::before {
+  content: ''; position: absolute; z-index: -1; inset: -12% -75% -45%;
+  background: radial-gradient(ellipse at center, #ddd5 0%, #ddd2 28%, #ddd1 43%, transparent 70%);
+  opacity: .72; transition: opacity .3s ease; pointer-events: none;
+}
+:host(.dot-thinking)::before { opacity: 1; }
+:host(.dot-paused)::before { transition: none; }
+.dot-robot { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 3px 5px #0007); }
+@media (prefers-reduced-motion: reduce) { :host::before { transition: none; } }

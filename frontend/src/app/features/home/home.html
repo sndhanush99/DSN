@@ -14,7 +14,7 @@
 
       <source
         media="(max-width: 767px)"
-        srcset="/assets/images/hero/hero-mobile.webp"
+        [attr.srcset]="profile()?.images?.heroMobile ?? '/assets/images/hero/hero-mobile.webp'"
         type="image/webp"
         width="900"
         height="1600"
@@ -22,7 +22,7 @@
 
       <img
         class="hero-portrait"
-        src="/assets/images/hero/hero-desktop.webp"
+        [src]="profile()?.images?.heroDesktop ?? '/assets/images/hero/hero-desktop.webp'"
         alt=""
         width="1920"
         height="1080"
@@ -47,26 +47,29 @@
     <div class="hero-copy">
 
       <p class="section-label hero-eyebrow hero-motion-item">
-        Hello, I'm Dhanush SN
+        Hello, I'm {{ profile()?.name ?? 'Dhanush SN' }}
       </p>
 
       <h1
         id="home-heading"
         class="hero-title font-display"
       >
-        <span>Beyond</span>
-        <span>The Code.</span>
+        <span>{{ headlineParts[0] }}</span>
+        <span>{{ headlineParts[1] }}</span>
       </h1>
 
       <p class="hero-identity hero-motion-item">
-        Software Developer<span aria-hidden="true">.</span>
-        Photographer<span aria-hidden="true">.</span>
-        Video Editor<span aria-hidden="true">.</span>
+        @for (role of profile()?.roles ?? ['Software Developer', 'Photographer', 'Video Editor']; track role) {
+          {{ role }}<span aria-hidden="true">.</span>{{ !$last ? " " : "" }}
+        }
       </p>
 
       <p class="hero-description hero-motion-item">
-        I build. I capture. I create.
+        {{ profile()?.tagline ?? 'I build. I capture. I create.' }}
       </p>
+
+      <app-load-state [status]="profileResource.status()" label="profile"
+        (retry)="profileResource.retry()"></app-load-state>
 
       <!-- Call-to-action buttons -->
       <div class="hero-actions hero-motion-item">

@@ -1,0 +1,15 @@
+:host { display: contents; pointer-events: none; }
+.cursor-glow {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 30;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease;
+}
+.cursor-glow.cursor-visible { opacity: 1; }
+.cursor-glow-core {
+  position: absolute; width: 340px; height: 340px; transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle, #fff2 0%, #fff1 30%, transparent 67%);
+  pointer-events: none; transition: opacity .2s ease; opacity: .65;
+}
+.cursor-glow.cursor-active .cursor-glow-core { opacity: 1; }
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .cursor-glow { display: none; }
+}
