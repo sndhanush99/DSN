@@ -1,0 +1,10 @@
+fastapi==0.170.2
+uvicorn==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+google-genai==3.12.0
+langchain-core==1.9.8
+langchain-google-genai==4.6.1
+langchain-text-splitters==1.2.0
+supabase==2.34.3
+httpx==0.28.1

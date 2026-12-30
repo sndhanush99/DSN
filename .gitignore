@@ -36,3 +36,6 @@ Thumbs.db
 
 # Build artifacts
 build/
+# Phase 9 local release bundles and temporary Linux lock
+.deployment-stage*/
+.phase9-linux-requirements.txt

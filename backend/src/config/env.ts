@@ -90,6 +90,9 @@ const envSchema = z.object({
     .int().min(1).max(1000).default(100),
 
   SWAGGER_ENABLED: boolSchema.optional(),
+  DEPLOYMENT_TARGET: z.enum(['local', 'vercel']).default('local'),
+  QUOTA_TOKEN: z.preprocess(blankToUndefined, z.string().regex(/^[a-f0-9]{64}$/).optional()),
+  AI_VERCEL_BYPASS: z.preprocess(blankToUndefined, z.string().min(16).max(512).regex(/^[A-Za-z0-9_-]+$/).optional()),
 
   PORTFOLIO_DATA_SOURCE: z.enum(['static', 'supabase']).default('static'),
   SUPABASE_URL: supabaseUrl,
@@ -110,6 +113,20 @@ const envSchema = z.object({
   CONTACT_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).max(3600000).default(900000),
   CONTACT_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(20).default(5)
 }).superRefine((config, context) => {
+  if (config.DEPLOYMENT_TARGET === 'vercel') {
+    if (config.NODE_ENV !== 'production' || config.PORTFOLIO_DATA_SOURCE !== 'supabase' ||
+        !config.QUOTA_TOKEN || !config.SUPABASE_URL ||
+        !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.SUPABASE_URL) || config.CONTACT_ENABLED || config.SWAGGER_ENABLED === true ||
+        config.CORS_ORIGINS.some(origin => !origin.startsWith('https://'))) {
+      context.addIssue({ code: 'custom', path: ['DEPLOYMENT_TARGET'],
+        message: 'Vercel requires production, Supabase, quota credentials, HTTPS origins, and disabled contact/docs' });
+    }
+    if (config.AI_ENABLED && (!config.AI_VERCEL_BYPASS ||
+        !/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(config.AI_SERVICE_URL))) {
+      context.addIssue({ code: 'custom', path: ['AI_SERVICE_URL'],
+        message: 'Vercel AI requires a protected Vercel HTTPS origin and automation bypass' });
+    }
+  }
   if (config.PORTFOLIO_DATA_SOURCE === 'supabase') {
     for (const field of ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'] as const) {
       if (!config[field]) {

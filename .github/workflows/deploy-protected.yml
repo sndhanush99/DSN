@@ -1,0 +1,90 @@
+name: DSN protected release candidate
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Protected preview (develop) or production candidate (main); never promotes
+        required: true
+        type: choice
+        options: [preview, production-candidate]
+      confirmation:
+        description: Type APPROVE PROTECTED CANDIDATE after owner security review
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: dsn-protected-release
+  cancel-in-progress: false
+jobs:
+  approval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      TARGET: ${{ inputs.target }}
+      CONFIRMATION: ${{ inputs.confirmation }}
+      OWNER: ${{ github.repository_owner }}
+      ACTOR: ${{ github.actor }}
+      TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+    steps:
+      - shell: bash
+        run: |
+          set -euo pipefail
+          test "$CONFIRMATION" = "APPROVE PROTECTED CANDIDATE"
+          test "$ACTOR" = "$OWNER"
+          test "$TRIGGERING_ACTOR" = "$OWNER"
+          if [ "$TARGET" = preview ]; then test "$GITHUB_REF" = refs/heads/develop
+          else test "$TARGET" = production-candidate; test "$GITHUB_REF" = refs/heads/main; fi
+  ci:
+    needs: approval
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    needs: [approval, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.x'
+      - name: Build static site and compiled Express without deployment credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix frontend ci --no-audit --no-fund
+          npm --prefix frontend run build -- --configuration production
+          npm --prefix backend ci --no-audit --no-fund
+          npm --prefix backend run build
+          node scripts/stage-phase9.mjs .deployment-stage ai-service/requirements-linux.lock
+      - name: Deploy protected preview
+        if: inputs.target == 'preview'
+        shell: pwsh
+        env:
+          DSN_TARGET: preview
+          DSN_DEPLOY_CONFIRMATION: ${{ inputs.confirmation }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_PREVIEW_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
+          VERCEL_CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION }}
+          DSN_WEB_PROJECT_ID: ${{ vars.VERCEL_PREVIEW_WEB_PROJECT_ID }}
+          DSN_AI_PROJECT_ID: ${{ vars.VERCEL_PREVIEW_AI_PROJECT_ID }}
+          DSN_WEB_BYPASS: ${{ secrets.VERCEL_PREVIEW_WEB_BYPASS }}
+          DSN_AI_BYPASS: ${{ secrets.VERCEL_PREVIEW_AI_BYPASS }}
+        run: ./scripts/deploy-protected.ps1 -StageDirectory .deployment-stage
+      - name: Deploy protected production-candidate
+        if: inputs.target == 'production-candidate'
+        shell: pwsh
+        env:
+          DSN_TARGET: production-candidate
+          DSN_DEPLOY_CONFIRMATION: ${{ inputs.confirmation }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_PROD_TOKEN }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
+          VERCEL_CLI_VERSION: ${{ vars.VERCEL_CLI_VERSION }}
+          DSN_WEB_PROJECT_ID: ${{ vars.VERCEL_PROD_WEB_PROJECT_ID }}
+          DSN_AI_PROJECT_ID: ${{ vars.VERCEL_PROD_AI_PROJECT_ID }}
+          DSN_WEB_BYPASS: ${{ secrets.VERCEL_PROD_WEB_BYPASS }}
+          DSN_AI_BYPASS: ${{ secrets.VERCEL_PROD_AI_BYPASS }}
+        run: ./scripts/deploy-protected.ps1 -StageDirectory .deployment-stage

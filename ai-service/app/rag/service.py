@@ -1,3 +1,5 @@
+import logging
+
 from app.rag.budget import Budget
 from app.rag.catalog import load_catalog
 from app.rag.intelligence import (
@@ -20,6 +22,8 @@ from app.rag.providers import (
 )
 from app.rag.schema import ChatRequest, ChatResponse, ContactAction, Source
 from app.rag.security import contact_requested, unsafe
+
+LOGGER = logging.getLogger(__name__)
 
 MIN_SIMILARITY = 0.40  # Unchanged; exact structured lookup does not depend on vectors.
 MAX_EVIDENCE_CHARS = 6500
@@ -185,6 +189,13 @@ def chat(request: ChatRequest, settings, budget: Budget) -> ChatResponse:
         plausible = relevant_records(intent, catalog)
         if not plausible:
             return fallback()
+        # Public production is deterministic by default. Do not send visitor
+        # input or corpus excerpts to Gemini unless an approved preview enables it.
+        if getattr(settings, "semantic_mode", "local") == "disabled" or (
+            getattr(settings, "app_env", "development") == "production"
+            and getattr(settings, "semantic_mode", "local") != "approved_preview"
+        ):
+            return fallback()
         # The latest question is primary; add only necessary reference context.
         query = request.question
         if intent.context:
@@ -192,6 +203,7 @@ def chat(request: ChatRequest, settings, budget: Budget) -> ChatResponse:
         embedder = GeminiEmbeddings(settings, budget)
         try:
             vector = embedder.embed(query_input(query))
+            LOGGER.info("AI_SEMANTIC_EMBEDDING_OK")
         finally:
             embedder.close()
         allowed = {(r.source_table, r.source_id, r.section, r.title) for r in plausible}
@@ -221,8 +233,10 @@ def chat(request: ChatRequest, settings, budget: Budget) -> ChatResponse:
 
     def choose(question, _history, evidence):
         # Do not include unrelated historical questions or unverified records.
-        return GeminiSelector(settings, budget).choose(
+        selected = GeminiSelector(settings, budget).choose(
             question, [intent.context] if intent.context else [], evidence
         )
+        LOGGER.info("AI_SEMANTIC_SELECTION_OK")
+        return selected
 
     return answer_from_evidence(request, matches, choose)

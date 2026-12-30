@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.rag.budget import Budget, QuotaExceeded
+from app.rag.remote_budget import RemoteBudget, provider_quota_error
 from app.rag.schema import ChatRequest, ChatResponse
 from app.rag.security import peer_bucket
 from app.rag.service import chat, fallback
@@ -63,7 +64,8 @@ class BodyLimit:
 
 def install_chat(app: FastAPI, settings) -> None:
     router = APIRouter(prefix="/api/v1", tags=["Portfolio assistant"])
-    budget = Budget(WORK / "usage.sqlite3")
+    production = getattr(settings, "app_env", "development") == "production"
+    budget = RemoteBudget(settings) if production else Budget(WORK / "usage.sqlite3")
     app.add_middleware(BodyLimit)
 
     @app.exception_handler(RequestValidationError)
@@ -95,18 +97,30 @@ def install_chat(app: FastAPI, settings) -> None:
             claimed_peer = request.headers.get("x-dsn-peer", "")
             if re.fullmatch(r"[0-9a-f]{64}", claimed_peer):
                 host = claimed_peer
+        if production and (
+            not getattr(settings, "quota_token", None)
+            or not re.fullmatch(r"[0-9a-f]{64}", request.headers.get("x-dsn-peer", ""))
+        ):
+            return JSONResponse(status_code=503, content={"detail": "Service unavailable"})
         try:
             size = len((" ".join([body.question, *body.previous_questions])).encode())
-            budget.reserve(peer_bucket(host), size)
-            budget.reserve("chat", size)
+            budget.reserve_chat(peer_bucket(host), size)
             return chat(body, settings, budget)
         except QuotaExceeded as error:
+            LOGGER.warning("AI_QUOTA_LEDGER_LIMIT")
             return JSONResponse(
                 status_code=429,
                 content=fallback("rate_limited").model_dump(mode="json"),
                 headers={"Retry-After": str(error.retry_after)},
             )
         except Exception as error:
+            if provider_quota_error(error):
+                LOGGER.warning("AI_PROVIDER_RATE_LIMITED")
+                return JSONResponse(
+                    status_code=429,
+                    content=fallback("rate_limited").model_dump(mode="json"),
+                    headers={"Retry-After": "60"},
+                )
             # Fail closed; log only the exception class, not provider detail.
             LOGGER.warning("AI request unavailable: %s", type(error).__name__)
             return JSONResponse(

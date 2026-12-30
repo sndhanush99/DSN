@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import type { AppConfig } from '../../config/env.js';
 import { AppError } from '../../utils/app-error.js';
 import { chatResponseSchema, type ChatRequest, type ChatResponse } from './chat.schema.js';
@@ -61,8 +61,14 @@ export class ChatService {
       const headers = new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' });
       if (this.config.AI_PROXY_TOKEN) {
         headers.set('Authorization', 'Bearer ' + this.config.AI_PROXY_TOKEN);
-        // Derived from Express's socket identity, never a browser forwarding header.
-        headers.set('X-DSN-Peer', createHash('sha256').update(peer).digest('hex'));
+        // The peer is validated by the deployment-specific ingress adapter.
+        const digest = this.config.DEPLOYMENT_TARGET === 'vercel'
+          ? createHmac('sha256', this.config.QUOTA_TOKEN!).update(peer).digest('hex')
+          : createHash('sha256').update(peer).digest('hex');
+        headers.set('X-DSN-Peer', digest);
+      }
+      if (this.config.DEPLOYMENT_TARGET === 'vercel' && this.config.AI_VERCEL_BYPASS) {
+        headers.set('x-vercel-protection-bypass', this.config.AI_VERCEL_BYPASS);
       }
       const response = await this.fetcher(this.config.AI_SERVICE_URL + '/api/v1/chat', {
         method: 'POST', headers, body: JSON.stringify(input), signal, redirect: 'error',

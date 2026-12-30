@@ -7,6 +7,7 @@ from pydantic import (
     HttpUrl,
     SecretStr,
     field_validator,
+    model_validator,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -32,7 +33,9 @@ class Settings(BaseSettings):
     app_port: int = Field(default=8000, ge=1, le=65535)
 
     # Gemini
-    gemini_api_key: SecretStr
+    gemini_api_key: SecretStr | None = None
+    semantic_mode: Literal['local', 'disabled', 'approved_preview'] = 'local'
+    quota_token: SecretStr | None = None
     gemini_generation_model: str = "gemini-3.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-2"
     gemini_embedding_dimensions: int = Field(
@@ -92,12 +95,35 @@ class Settings(BaseSettings):
     # Logging
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
+    @field_validator("quota_token", mode="before")
+    @classmethod
+    def validate_quota_token(cls, value):
+        if value is None or value == "":
+            return None
+        token = value.get_secret_value() if isinstance(value, SecretStr) else value
+        if not isinstance(token, str) or len(token) != 64 or any(c not in "0123456789abcdef" for c in token):
+            raise ValueError("Invalid quota token.")
+        return SecretStr(token)
+
+    @model_validator(mode="after")
+    def require_gemini_when_enabled(self):
+        if self.gemini_api_key is None and self.semantic_mode != "disabled":
+            raise ValueError("Gemini credential required when semantic retrieval is enabled.")
+        return self
+
+    @field_validator("gemini_api_key", mode="before")
+    @classmethod
+    def blank_gemini_key(cls, value):
+        return None if value == "" else value
+
     @field_validator(
         "gemini_api_key",
         "supabase_publishable_key",
     )
     @classmethod
-    def validate_secret(cls, value: SecretStr) -> SecretStr:
+    def validate_secret(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None:
+            return None
         secret = value.get_secret_value().strip()
 
         if not secret:
